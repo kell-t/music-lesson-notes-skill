@@ -1,0 +1,71 @@
+schema: spec-driven
+
+context: |
+  music-lesson-notes-skill — an installable agent skill: lesson recordings
+  (audio/video, any instrument; violin is the example instrument) in,
+  timestamped lesson notes + PDF + phone HTML out.
+
+  Tech stack: Python 3.10+ scripts in scripts/ (no package — invoked as
+  `python scripts/<name>.py ARGS`), ffmpeg on PATH, faster-whisper (engine A)
+  and fermion/Phonon (engine B) in a skill-local .venv.
+  Rendering: reportlab (PDF via make_spec.py + build_pdf_local.py), stdlib
+  md2html.py, pypdfium2+pillow QA (qa_render.py).
+
+  Product language:
+  - Requirements describe observable behavior of the pipeline and its scripts
+    as the installing agent experiences them, plus the guarantees the student
+    receives (timestamps, flag-dont-guess, degraded-mode honesty).
+  - Script contracts (args, exit behavior, output placement) ARE part of the
+    product contract here — the installing agent codes against them blindly.
+
+  Layout contract:
+  - Generated notes: <skill-folder>/lesson-notes/
+  - Working files: <skill-folder>/gen/<lesson-id>/ (one folder per lesson)
+  - Model caches in-folder: HF_HOME=<skill>/.cache and
+    FERMION_CACHE_DIR=<skill>/.cache/fermion
+  - All runtime paths gitignored; nothing user-generated may ever enter git.
+
+rules:
+  specs:
+    - >-
+      Every requirement gets at least one scenario; scenarios use
+      WHEN/THEN/AND.
+    - >-
+      Prefer observable outcomes (file lands at path X, output line says Y,
+      degraded mode is disclosed) over internal mechanics.
+    - >-
+      Script-contract requirements MUST state the exact path-resolution rule
+      for outputs. CWD-relative placement is forbidden — see the
+      fusion_blocks.json regression, where CWD-relative writes stranded
+      results away from the lesson folder.
+    - >-
+      Honesty clauses (single-engine degraded disclosure, UNVERIFIED flags)
+      are requirements, not style notes.
+  tasks:
+    - >-
+      Any change touching a requirement must amend/extend the spec-mapped
+      tests in the same PR (see testing procedures); the traceability meta
+      test fails the build otherwise.
+  design:
+    - >-
+      Keep scripts stdlib-first; third-party imports only where the pack
+      already ships them (see requirements.txt).
+
+testing: |
+  Procedures (enforced by .github/workflows/spec-tests.yml):
+  - Suite lives in tests/; traceability is by EXACT spec titles via the
+    @spec_case decorator (tests/specmap.py). Source key for living specs is
+    "spec:<capability>".
+  - Offline tier (must pass everywhere, no model downloads, no network):
+      pytest -m "not network"
+  - Full tier (also runs real model passes; slow):
+      pytest
+  - Run the whole suite, never the meta file alone (the registry is built
+    during collection of the other modules).
+  - New scenario in a spec -> meta test fails naming it -> add the @spec_case
+    test. Renamed/removed scenario -> stale-claim meta test names the orphaned
+    test -> amend or delete. Helper-only tests carry @aux.
+  - Local setup: python3 -m venv .venv && .venv/bin/pip install -r
+    requirements.txt -r tests/requirements.txt && .venv/bin/pytest -m "not network"
+  - Specs are validated structurally by `openspec validate --all --strict`
+    (pinned CLI version in the workflow) on every PR and post-merge.
