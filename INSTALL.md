@@ -13,14 +13,17 @@ example instrument.
 
 ## 1. Install the skill
 
-Pick the scope with the user first — then install:
+Pick the scope with the user first — always ASK before installing into their agent home, and
+offer project scope as the alternative:
 
 - **Project scope (default):** keep this folder where it is in the user's project and wire
-  `SKILL.md` into the project's agent rules / procedure file so the working agent loads it. Nothing
-  leaves the project.
-- **Home scope (only with the user's explicit agreement):** copy the folder into the harness's
-  skills directory under the home directory — `~/.<harness-home>/skills/`. Hermes examples:
-  default profile `~/.hermes/skills/` (or `$HERMES_HOME/skills/`), a named profile
+  `SKILL.md` into the project's agent rules / procedure file so the working agent loads it.
+  Everything stays self-contained in the workspace as a project-level skill — the venv, model
+  cache, generated lesson notes and working files all live inside this folder (see
+  self-containment rule below). Nothing leaves the project.
+- **Home scope (only with the user's explicit agreement after being asked):** copy the folder into
+  the harness's skills directory under the home directory — `~/.<harness-home>/skills/`. Hermes
+  examples: default profile `~/.hermes/skills/` (or `$HERMES_HOME/skills/`), a named profile
   `$HERMES_HOME/profiles/<profile>/skills/`. Any other harness (ChatGPT, Claude, Gemini,
   DeepSeek, …): use its persistent skills / custom-instructions directory equivalent, if it has
   one; otherwise the agent keeps `SKILL.md` as the working procedure (paste or attach it), runs

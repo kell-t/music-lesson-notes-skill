@@ -61,9 +61,12 @@ export HF_HOME="$PWD/.cache"   # Whisper model cache stays in the skill folder
 The first transcription downloads a Whisper model (~500 MB for `small`); with `HF_HOME` set it is cached inside the skill folder. The QA step wants a vision-capable tool (Hermes: `vision_analyze`); without one, run the programmatic text check from `qa_render.py` output manually (search extracted text for stray `*` markup).
 
 ### 3. Install the skill
-**Project scope (default):** leave the folder in your project and point your agent's rules/procedure file at `SKILL.md`.
+**Project scope (default, recommended):** leave the folder in your project and point your agent's
+rules/procedure file at `SKILL.md`. Everything — venv, model cache, generated notes and working
+files — stays self-contained in the workspace as a project-level skill.
 
-**Home scope (if you want it available everywhere):** copy `music-lesson-notes-skill/` into your harness's skills directory under the home directory, `~/.<harness-home>/skills/`:
+**Home scope (your agent should ask before doing this):** copy `music-lesson-notes-skill/` into
+your harness's skills directory under the home directory, `~/.<harness-home>/skills/`:
 
 - Hermes default profile: `~/.hermes/skills/` (or `$HERMES_HOME/skills/`)
 - Hermes named profile: `$HERMES_HOME/profiles/<profile>/skills/`
