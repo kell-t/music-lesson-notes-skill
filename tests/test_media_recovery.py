@@ -23,7 +23,15 @@ def make_spanned(tmp_path, corrupt=None):
     (part_paths_in_order, entry_name, crc, size)."""
     need("zip")
     src = tmp_path / "recording.bin"
-    data = bytes(range(256)) * 4096          # ~1 MB deterministic payload
+    # incompressible payload (a real recording is ~incompressible; structured
+    # test data would deflate under 300k and silently produce ONE volume)
+    import hashlib
+    chunks = []
+    h = hashlib.sha256(b"seed").digest()
+    while sum(map(len, chunks)) < 1_200_000:
+        h = hashlib.sha256(h).digest()
+        chunks.append(h * 16)
+    data = b"".join(chunks)
     src.write_bytes(data)
     single = tmp_path / "single.zip"
     subprocess.run(["zip", "-q", str(single), src.name],
@@ -38,9 +46,8 @@ def make_spanned(tmp_path, corrupt=None):
     subprocess.run(["zip", "-q", "-s", "300k", str(spanned / "parts.zip"),
                     src.name],
                    cwd=str(tmp_path), check=True)
-    parts = sorted(spanned.glob("parts.z*"),
-                   key=lambda p: (p.suffix != ".z01", p.name))
-    # Info-ZIP spanned: z01..zNN + parts.zip tail, sorted lexically works
+    # Info-ZIP spanned: parts.z01..zNN + parts.zip tail; lexical order works
+    # ('z01' < 'zip')
     parts = sorted(spanned.glob("parts.*"))
     if corrupt is not None:
         p = parts[corrupt]
@@ -64,11 +71,18 @@ def verify(concatenated: Path, expected_parts: int, entry, crc, size):
     # declared volume count (EOCD this-disk is 0-based) must match the parts
     assert dsk + 1 == expected_parts, \
         f"EOCD declares {dsk + 1} volumes, got {expected_parts} parts"
-    # spanned archives: unzip -t on the concatenation is the shell fallback
-    r = subprocess.run(["unzip", "-t", "-qq", str(concatenated)],
+    # re-spanned set carries per-volume EOCD markers; documented rejoin is
+    # `zip -s 0` before any reader touches it
+    fixed = concatenated.with_name("fixed.zip")
+    r = subprocess.run(["zip", "-s", "0", str(concatenated),
+                        "--out", str(fixed)],
+                       capture_output=True, text=True)
+    assert r.returncode == 0, f"zip -s 0 rejoin failed: {r.stdout} {r.stderr}"
+    # integrity: unzip -t (shell fallback per SKILL) + CRC from the CD
+    r = subprocess.run(["unzip", "-t", "-qq", str(fixed)],
                        capture_output=True, text=True)
     stream_ok = r.returncode == 0
-    with zipfile.ZipFile(concatenated) as z:
+    with zipfile.ZipFile(fixed) as z:
         info = next(i for i in z.infolist() if i.filename == entry)
         recomputed = zlib.crc32(z.read(info)) & 0xFFFFFFFF
     size_ok = info.file_size == size
