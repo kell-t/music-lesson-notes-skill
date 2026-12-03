@@ -10,13 +10,13 @@
       report-and-reuse draft)
 
 ## Apply (after approval; touches files outside changes/)
-- [ ] INSTALL.md: per-invocation env prefixes as the SOLE pinning mechanism
+- [x] INSTALL.md: per-invocation env prefixes as the SOLE pinning mechanism
       (setup, prefetch, and pipeline commands all prefixed; host env values
       overridden, never consulted); remove the `export HF_HOME=...` /
       `export FERMION_CACHE_DIR=...` lines; scripted runs use
       `.venv/bin/python`; activate documented interactive-PATH-only, never
       for cache pinning; correct "Phonon ignores HF_HOME" claim
-- [ ] tests/test_contract_misc.py: two new `@spec_case` doc-contract tests
+- [x] tests/test_contract_misc.py: two new `@spec_case` doc-contract tests
       (scenarios: 'Pinning never leaks into the user's global environment',
       'Host cache configuration has no effect on the skill')
 

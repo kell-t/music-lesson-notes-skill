@@ -57,3 +57,31 @@ def test_cache_pinning_and_prefetch_documented():
     assert "FERMION_CACHE_DIR" in install
     assert "--download-only" in install          # engine B prefetch
     assert "WhisperModel(" in install            # engine A prefetch
+
+
+# Delta scenarios from openspec/changes/cache-pin-scoping/ — source key is the
+# change id; rekey to SPEC_INSTALL when the change is archived into the
+# living spec (archive flips these keys, per the traceability lifecycle).
+CHANGE = "cache-pin-scoping"
+
+
+@spec_case(CHANGE, "Model caches pinned in-folder before first use",
+           "Pinning never leaks into the user's global environment")
+def test_pinning_is_prefix_only():
+    install = (KIT / "INSTALL.md").read_text()
+    flat = " ".join(install.split())
+    assert "prefix form, on every command" in flat
+    assert "Never `export`" in flat
+    assert "shell profile" in flat and "desktop environment" in flat
+    # the doc itself must not model the leak it forbids
+    for leak in ("export HF_HOME", "export FERMION_CACHE_DIR"):
+        assert leak not in install, f"{leak!r} reappeared in INSTALL.md"
+
+
+@spec_case(CHANGE, "Model caches pinned in-folder before first use",
+           "Host cache configuration has no effect on the skill")
+def test_skill_idempotent_from_host_env():
+    flat = " ".join((KIT / "INSTALL.md").read_text().split())
+    assert "overrides any value the host environment already carries" in flat
+    assert "idempotent from the host's environment" in flat
+    assert "700 MB" in flat                       # separation cost, stated
