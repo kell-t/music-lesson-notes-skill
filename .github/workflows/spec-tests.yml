@@ -1,0 +1,55 @@
+name: spec-tests
+# Regression gate: OpenSpec structural validation + spec-mapped contract tests.
+# Offline tier gates every PR; full tier (real ASR passes) on dispatch.
+# Pinned validator; standard runners (public repo = free).
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      full_tier:
+        description: run @network model tests too
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: spec-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  openspec-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: install pinned validator
+        run: npm install -g @fission-ai/openspec@1.16.1
+      - name: strict validate
+        run: openspec validate --all --strict --no-interactive
+
+  contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: install dependencies (both engines + rendering + pytest)
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt -r tests/requirements.txt
+      - name: offline tier (PR gate)
+        if: ${{ !inputs.full_tier }}
+        run: .venv/bin/pytest tests -m "not network"
+      - name: full tier (dispatch only)
+        if: ${{ inputs.full_tier }}
+        run: .venv/bin/pytest tests
