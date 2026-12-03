@@ -27,7 +27,12 @@ jobs:
   openspec-validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - name: clone (raw git - actions/checkout cannot fetch sha256-object-format repos)
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git -c protocol.version=2 fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -39,7 +44,12 @@ jobs:
   contract-tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - name: clone (raw git - actions/checkout cannot fetch sha256-object-format repos)
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git -c protocol.version=2 fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
