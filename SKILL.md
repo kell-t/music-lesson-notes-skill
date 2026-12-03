@@ -47,6 +47,8 @@ Support scripts referenced below live in this skill's `scripts/` directory. `exa
 - QA the phone HTML at a 390 px viewport before sending; prefer DOM assertions (section list, details collapsed state, scrollWidth) over stitched scroll-screenshots, which can tile or loop artefacts under device scaling.
 - Local transcript engines garble domain proper nouns in families (one piece name mis-heard five ways). Collect the variants; resolve by family, not by instance; what stays unresolved gets flagged, never guessed.
 - In spanned archives, a single huge entry spans all volumes as ONE continuous compressed stream; the local header's crc/sizes read zero (data descriptor) - take them from the central directory.
+- `clip_retranscribe.py` on an inaudible/very short passage can echo the initial prompt back as its only "segment" - treat prompt-echo output as UNRESOLVED, never as confirmation of the prompt's wording.
+- Engine-B (fermion) JSON output feeds `transcript_diff.py` directly and is fast (~65-min lesson in ~2 min on CPU with ~6 threads); whisper `small` int8 on 16 threads did 65 min in ~2 min once the model was cached.
 
 ## Style
 - Keep any assistant chat persona out of the deliverables: the notes document itself is plain, neutral, professional prose.
