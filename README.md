@@ -18,6 +18,8 @@ music-lesson-notes-skill/
 ├── INSTALL.md                    # Agent-facing install: setup, optimal model, reasoning-effort config
 ├── README.md                     # This setup guide
 ├── requirements.txt              # Python deps (engine A + engine B + rendering)
+├── openspec/                     # Behavioral specs (baseline) + config.yaml with testing procedures
+├── tests/                        # Spec-mapped regression suite (see tests/README.md)
 ├── LICENSE                       # MIT
 ├── scripts/
 │   ├── transcribe.py             # ffmpeg + faster-whisper -> [MM:SS] transcript
