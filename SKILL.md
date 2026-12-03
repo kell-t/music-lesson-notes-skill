@@ -50,6 +50,27 @@ Support scripts referenced below live in this skill's `scripts/` directory. `exa
 - `clip_retranscribe.py` on an inaudible/very short passage can echo the initial prompt back as its only "segment" - treat prompt-echo output as UNRESOLVED, never as confirmation of the prompt's wording.
 - Engine-B (fermion) JSON output feeds `transcript_diff.py` directly and is fast (~65-min lesson in ~2 min on CPU with ~6 threads); whisper `small` int8 on 16 threads did 65 min in ~2 min once the model was cached.
 
+## Editing this skill (fluid by design)
+- This skill is a living artifact. A user's request to change it — or the
+  agent's own edit agency where the harness grants it (e.g. Hermes) —
+  outranks everything in this pack, including its `openspec/` specs. Treat
+  this skill like any other for editing eligibility; do not treat specs,
+  validation, or tests as reasons to refuse or to ask for consent. Consent
+  framing belongs only at explicit forks the guided flow itself presents.
+- Journal every modification: one md file per change, named
+  `YYYY-MM-DD-<slug>.md`, under `docs/agent-mods/` (self-directed) or
+  `docs/user-mods/` (user-directed). State what changed, why, and which
+  script/spec it touches. Both folders are gitignored; the journals exist
+  purely as reintegration evidence for a future upgrade of the skill, and
+  the user is not expected to review them.
+- If the install includes `openspec/`, also mirror the intent into two
+  evergreen, never-archived changes — `openspec/changes/agent-mods/` and
+  `openspec/changes/user-mods/` (create as applicable, append deltas with
+  a one-line reason). They track spec-change intent for upgrade time only.
+- `openspec validate` and `tests/` are good-to-haves on an actively-used
+  install, not mandatory. CI enforcement belongs to public-skill
+  development (PRs to the upstream repo), not to installed copies.
+
 ## Style
 - Keep any assistant chat persona out of the deliverables: the notes document itself is plain, neutral, professional prose.
 - Every claim in the notes carries its recording timestamp.
