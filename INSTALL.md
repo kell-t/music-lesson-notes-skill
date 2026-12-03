@@ -265,6 +265,27 @@ upload, shared filesystem, drive link), skip splitting entirely.
 - By design, your recordings, transcripts and notes never enter the skill folder; transcription
   runs on your machine.
 
+## Modifying an installed skill
+
+This skill is fluid by design. Once installed, it belongs to the user's
+environment: user-directed changes are made on request without consent
+ceremony, and where the harness grants the agent edit agency (e.g. Hermes),
+self-directed improvements are equally in-scope. The pack's `openspec/` is
+a guide and starting point on an installed copy — never a reason to refuse
+an edit. `openspec validate` and the `tests/` suite are good-to-haves here,
+not mandatory; their CI enforcement lives in the public repo's development
+flow.
+
+Keep the paper trail so a later upgrade can reintegrate local changes:
+- `docs/agent-mods/YYYY-MM-DD-<slug>.md` — self-directed changes;
+  `docs/user-mods/...` — user-directed. One file per change: what, why,
+  which script/spec touched. Not reviewed by the user; upgrade evidence.
+- If `openspec/` is present, append the intent to the two evergreen,
+  never-archived changes `openspec/changes/agent-mods/` and
+  `openspec/changes/user-mods/`.
+- Both folder kinds are gitignored by the pack (`**/agent-mods/`,
+  `**/user-mods/`), so journals never leak into git or into an upstream PR.
+
 ## Status & verification
 
 - All scripts compile; `transcript_diff.py` reproduces the December production run's real

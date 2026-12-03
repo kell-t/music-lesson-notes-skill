@@ -4,6 +4,10 @@
 lesson-notes/
 gen/
 
+# Modification journals & evergreen intent changes (active-use, never enter git)
+**/agent-mods/
+**/user-mods/
+
 # Python
 __pycache__/
 *.pyc

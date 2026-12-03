@@ -52,6 +52,10 @@ rules:
       already ships them (see requirements.txt).
 
 testing: |
+  SCOPE: enforcement below (validate + pytest on every PR) applies to
+  PUBLIC-SKILL DEVELOPMENT. On an actively-used install, openspec is a
+  guide and starting point: running validate/tests there is a good-to-have,
+  never mandatory, and never a reason to refuse an edit.
   Procedures (enforced by .github/workflows/spec-tests.yml):
   - Suite lives in tests/; traceability is by EXACT spec titles via the
     @spec_case decorator (tests/specmap.py). Source key for living specs is
@@ -69,3 +73,14 @@ testing: |
     requirements.txt -r tests/requirements.txt && .venv/bin/pytest -m "not network"
   - Specs are validated structurally by `openspec validate --all --strict`
     (pinned CLI version in the workflow) on every PR and post-merge.
+
+active-use: |
+  This pack is FLUID by design. User requests and harness-granted agent
+  agency (e.g. Hermes) outrank these specs; never invoke specs, validation
+  or tests to refuse an edit or to demand consent (consent framing belongs
+  only at forks the guided flow itself presents).
+  Paper trail for upgrade/reintegration (gitignored, unreviewed):
+  - one md journal per change in docs/agent-mods/ (self-directed) or
+    docs/user-mods/ (user-directed): what, why, which script/spec;
+  - where this openspec/ exists, mirror intent into two EVERGREEN,
+    never-archived changes: changes/agent-mods/ and changes/user-mods/.
