@@ -13,25 +13,32 @@ example instrument.
 
 ## 1. Install the skill
 
-Pick the scope with the user first — always ASK before installing into their agent home, and
-offer project scope as the alternative:
+Three install states exist. Ask the user which one they want — and when in doubt, offer
+states 2 and 3 before state 1:
 
-- **Project scope (default):** keep this folder where it is in the user's project and wire
-  `SKILL.md` into the project's agent rules / procedure file so the working agent loads it.
-  Everything stays self-contained in the workspace as a project-level skill — the venv, model
-  cache, generated lesson notes and working files all live inside this folder (see
-  self-containment rule below). Nothing leaves the project.
-- **Home scope (only with the user's explicit agreement after being asked):** copy the folder into
-  the harness's skills directory under the home directory — `~/.<harness-home>/skills/`. Hermes
-  examples: default profile `~/.hermes/skills/` (or `$HERMES_HOME/skills/`), a named profile
-  `$HERMES_HOME/profiles/<profile>/skills/`. Any other harness (ChatGPT, Claude, Gemini,
-  DeepSeek, …): use its persistent skills / custom-instructions directory equivalent, if it has
-  one; otherwise the agent keeps `SKILL.md` as the working procedure (paste or attach it), runs
-  the scripts from the skill folder's venv, and has transcripts / results pasted back into the
-  chat to adjudicate and draft.
+1. **Home install** — copy this folder into the agent's home skills directory,
+   `~/.<harness-home>/skills/`. Hermes: default profile `~/.hermes/skills/` (or
+   `$HERMES_HOME/skills/`), named profile `$HERMES_HOME/profiles/<profile>/skills/`. Other
+   harnesses: their persistent skills / custom-instructions equivalent. Available to every
+   project afterward. **Only with the user's explicit agreement — always ask first.**
+2. **Project install** — copy this folder into the *project's* agent skills directory,
+   `.<agent>/skills/` (e.g. `.hermes/skills/` inside the project root, or the harness's
+   project-scoped equivalent). Scoped to that project only; nothing touches the user's home.
+3. **Self-contained (no install)** — the skill folder already exists somewhere (a clone sitting
+   in or beside the workspace) and is used in place:
+   - Preferably **prompt the user to open the skill folder itself as the project** — `SKILL.md`
+     is already at the repo root, the runtime dirs (`.venv/`, `.cache/`, `lesson-notes/`, `gen/`)
+     are gitignored, and updates are just `git pull`.
+   - Otherwise **fall back to reading the skill files directly from the parent project folder**:
+     wire the project's agent rules to the folder's path (or load `SKILL.md` on lesson-recording
+     tasks) — no copy anywhere.
 
-After a home-scope install, verify the harness picks the skill up in a new session (indexing
-behaviour varies by harness — Hermes indexes automatically); list skills and check
+Harnesses with no skills directory at all: the agent keeps `SKILL.md` as a pasted/attached
+working procedure, runs the scripts from the skill folder's venv, and has transcripts / results
+pasted back into the chat to adjudicate and draft.
+
+After a home or project install, verify the harness picks the skill up in a new session
+(indexing behaviour varies — Hermes indexes automatically); list skills and check
 `music-lesson-notes-skill` appears.
 
 **Self-containment rule (unless the user requests otherwise):** all venvs, pip installs, model

@@ -60,17 +60,16 @@ export HF_HOME="$PWD/.cache"   # Whisper model cache stays in the skill folder
 
 The first transcription downloads a Whisper model (~500 MB for `small`); with `HF_HOME` set it is cached inside the skill folder. The QA step wants a vision-capable tool (Hermes: `vision_analyze`); without one, run the programmatic text check from `qa_render.py` output manually (search extracted text for stray `*` markup).
 
-### 3. Install the skill
-**Project scope (default, recommended):** leave the folder in your project and point your agent's
-rules/procedure file at `SKILL.md`. Everything — venv, model cache, generated notes and working
-files — stays self-contained in the workspace as a project-level skill.
-
-**Home scope (your agent should ask before doing this):** copy `music-lesson-notes-skill/` into
-your harness's skills directory under the home directory, `~/.<harness-home>/skills/`:
-
-- Hermes default profile: `~/.hermes/skills/` (or `$HERMES_HOME/skills/`)
-- Hermes named profile: `$HERMES_HOME/profiles/<profile>/skills/`
-- Other harnesses: their skills / custom-instructions directory equivalent
+### 3. Install the skill — three states
+1. **Home install** — copy `music-lesson-notes-skill/` into your agent's home skills directory,
+   `~/.<harness-home>/skills/` (Hermes: `~/.hermes/skills/`, profile:
+   `$HERMES_HOME/profiles/<profile>/skills/`). Available everywhere; your agent should ask before
+   doing this.
+2. **Project install** — copy the folder into the project's own `.<agent>/skills/` directory.
+   Scoped to that project; nothing lands in your home.
+3. **Self-contained** — no copy at all: open this folder itself as the project (recommended for
+   using the skill on its own — runtime dirs are gitignored, updates are `git pull`), or let your
+   agent read the skill files directly from wherever the clone sits inside your project.
 
 New sessions pick it up (Hermes indexes automatically); verify with the agent: *"list your skills and check music-lesson-notes-skill is available."*
 
