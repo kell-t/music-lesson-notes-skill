@@ -17,6 +17,7 @@ music-lesson-notes-skill/
 ├── SKILL.md                      # The skill the agent follows (pipeline + pitfalls)
 ├── INSTALL.md                    # Agent-facing install: setup, optimal model, reasoning-effort config
 ├── README.md                     # This setup guide
+├── requirements.txt              # Python deps (engine A + engine B + rendering)
 ├── LICENSE                       # MIT
 ├── scripts/
 │   ├── transcribe.py             # ffmpeg + faster-whisper -> [MM:SS] transcript
@@ -54,8 +55,8 @@ All setup stays inside the skill folder (self-contained) unless you want it else
 cd music-lesson-notes-skill
 python3 -m venv .venv
 source .venv/bin/activate
-pip install faster-whisper numpy reportlab pypdfium2 pillow
-export HF_HOME="$PWD/.cache"   # Whisper model cache stays in the skill folder
+pip install -r requirements.txt   # incl. engine B (Phonon) for dual-engine fusion
+export HF_HOME="$PWD/.cache"   # model caches stay in the skill folder
 ```
 
 The first transcription downloads a Whisper model (~500 MB for `small`); with `HF_HOME` set it is cached inside the skill folder. The QA step wants a vision-capable tool (Hermes: `vision_analyze`); without one, run the programmatic text check from `qa_render.py` output manually (search extracted text for stray `*` markup).

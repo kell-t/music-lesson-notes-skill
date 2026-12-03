@@ -63,15 +63,24 @@ ffmpeg -version            # must be on PATH
 cd <skill-folder>
 python3 -m venv .venv                          # inside the skill folder
 source .venv/bin/activate
-pip install faster-whisper numpy reportlab pypdfium2 pillow
-export HF_HOME="$PWD/.cache"                   # keep Whisper model downloads inside the skill folder
+pip install -r requirements.txt                # all deps incl. engine B (Phonon)
+export HF_HOME="$PWD/.cache"                   # keep model downloads inside the skill folder
 python3 -m py_compile scripts/*.py             # all seven scripts must compile
 ```
 
-Set `HF_HOME` (or the harness's equivalent cache dir) **before the first transcription** — the
-first run downloads a Whisper model (~500 MB for `small`), and you want it cached in the skill
-folder, not in the user's home cache. Make the setting persistent (the project rules file or the
-venv's `activate` script) so later sessions inherit it.
+- **Engine B (dual-engine fusion):** `pip install fermion-research` puts the `fermion` CLI
+  (Phonon ASR — an engine family independent of Whisper, which is what the fusion gate needs)
+  in the same venv. Engine B over the same recording, with the lesson's domain vocabulary as
+  hotwords:
+  `fermion transcribe phonon-2.5-en RECORDING --hotwords "vibrato, detache, intonation, ..." --json > gen/<lesson-id>/engine-b.json`
+  (`--json` output carries per-segment timestamps and feeds `transcript_diff.py` directly;
+  `phonon-2.5-en` ~158 MB EN, `phonon-2.5` covers 25 languages, `fermion models` lists the rest;
+  first run downloads into `HF_HOME`.) If no second engine is installed, runs proceed in
+  single-engine degraded mode and must say so in the notes.
+- Set `HF_HOME` (or the harness's equivalent cache dir) **before the first transcription** — the
+  first run downloads a Whisper model (~500 MB for `small`), and you want it cached in the skill
+  folder, not in the user's home cache. Make the setting persistent (the project rules file or the
+  venv's `activate` script) so later sessions inherit it.
 The visual QA step wants a vision-capable tool (Hermes: `vision_analyze`). Without one, fall
 back to the programmatic text-layer check from `scripts/qa_render.py` and tell the user visual QA
 is degraded.

@@ -1,0 +1,11 @@
+# music-lesson-notes-skill — Python dependencies (install into the skill's own .venv)
+# Primary ASR (engine A) + rendering
+faster-whisper
+numpy
+reportlab
+pypdfium2
+pillow
+# Dual-engine fusion (engine B): Phonon ASR — independent engine family from Whisper,
+# CPU-friendly CLI (`fermion`). The fusion gate is the pipeline's hallucination check;
+# runs without engine B are single-engine degraded mode and must say so.
+fermion-research
