@@ -59,7 +59,7 @@ jobs:
           .venv/bin/pip install -r requirements.txt -r tests/requirements.txt
       - name: offline tier (PR gate)
         if: ${{ !inputs.full_tier }}
-        run: .venv/bin/pytest tests -m "not network"
+        run: .venv/bin/pytest tests -m "not network" -rs
       - name: full tier (dispatch only)
         if: ${{ inputs.full_tier }}
         run: .venv/bin/pytest tests
