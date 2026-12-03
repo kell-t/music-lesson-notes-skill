@@ -12,7 +12,7 @@ Why global token alignment: timestamp-bucket comparison shifts wherever the
 engines' segment granularities differ and badly deflates similarity.
 Filler/stutter normalization keeps disfluency-policy noise out of the diff.
 """
-import json, re, sys, difflib
+import json, os, re, sys, difflib
 
 FILL = set("um uh oh ok okay mm hmm".split())
 PHATIC = set("yeah yes okay oh right good great so like just but and the a to "
@@ -54,6 +54,9 @@ def morph(a, b):
     return ta[0] == tb[0] or (len(ta[0]) > 4 and tb[0].startswith(ta[0][:-3]))
 
 def main():
+    if len(sys.argv) < 3:
+        sys.exit("usage: transcript_diff.py A B [OUT.json]  "
+                 "(default OUT: fusion_blocks.json next to A, never next to CWD)")
     A, B = parse_a(sys.argv[1]), parse_b(sys.argv[2])
     ta, idxa = [], []
     for i, (_, x) in enumerate(A):
@@ -78,9 +81,11 @@ def main():
     print(f"tokens A {len(ta)} B {len(tb)} | agreement {eq / max(len(ta), len(tb)):.1%} "
           f"| raw blocks {len(blocks)} | filtered {len(real)} "
           f"= {len(real) / (dur / 60):.1f}/min")
-    json.dump(real, open("fusion_blocks.json", "w"), indent=1)
-    print("wrote fusion_blocks.json (adjudicate these; exact-string match, "
-          "not time windows)")
+    # Write next to input A (not CWD) so results always land with the lesson's gen files.
+    out = sys.argv[3] if len(sys.argv) > 3 else os.path.join(
+        os.path.dirname(os.path.abspath(sys.argv[1])), "fusion_blocks.json")
+    json.dump(real, open(out, "w"), indent=1)
+    print(f"wrote {out} (adjudicate these; exact-string match, not time windows)")
 
 if __name__ == "__main__":
     main()
