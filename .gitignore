@@ -1,0 +1,9 @@
+# Self-contained runtime artifacts (live inside the skill folder)
+.venv/
+.cache/
+lesson-notes/
+gen/
+
+# Python
+__pycache__/
+*.pyc
