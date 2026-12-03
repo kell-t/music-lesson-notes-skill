@@ -20,17 +20,9 @@ files.
 - **THEN** it confines the cache exports to the skill runtime and explicitly
   forbids adding them to user-global shell or desktop environment files
 
-## ADDED Requirements
-
-### Requirement: Pre-existing cache configuration never silently clobbered
-Where the user's environment already defines `HF_HOME` or
-`FERMION_CACHE_DIR`, the installer SHALL report the existing value and SHALL
-NOT silently relocate or override the user's global cache; the in-folder
-override stays confined to the skill runtime, or the existing cache is
-reused with the user's consent.
-
-#### Scenario: Pre-existing cache vars reported and handled explicitly
-- **WHEN** INSTALL.md is inspected
-- **THEN** it directs the installer to report any pre-existing `HF_HOME` or
-  `FERMION_CACHE_DIR` value and to choose between a skill-scoped override or
-  consented reuse of the existing cache
+#### Scenario: Host cache configuration has no effect on the skill
+- **WHEN** the host environment already defines `HF_HOME` or
+  `FERMION_CACHE_DIR` to other locations
+- **THEN** skill invocations still read and write only the in-folder caches
+  (per-invocation prefixes override inherited values; the ~700 MB
+  duplication is the accepted cost of full separation)

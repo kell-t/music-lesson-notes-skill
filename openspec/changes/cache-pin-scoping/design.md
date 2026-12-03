@@ -58,9 +58,13 @@ Consequences:
   shells.
 - **D2: activate+export demoted** to interactive convenience, with the
   deactivate-leak and later-export caveats documented.
-- **D3: pre-existing user values are reported, never silently clobbered**
-  — skill-scoped override, or consented reuse of the existing cache
-  (avoids the ~650 MB re-download; keeps the user's global config intact).
+- **D3: full separation — the skill always uses its own in-folder caches.**
+  Host `HF_HOME`/`FERMION_CACHE_DIR` values are neither consulted nor
+  reused; the per-invocation prefix overrides whatever was inherited.
+  Cost: ~700 MB duplicated on machines that already cache these models —
+  accepted by the owner (2026-12-04) as trivial against the simplicity of
+  one env-independent, idempotent behavior. The only coupling that can
+  exist is a user deliberately editing the skill, which is out of scope.
 - **D4: no script-side env mutation.** Scripts stay env-agnostic;
   containment is an install/runtime contract, keeping scripts testable and
   portable.
@@ -68,7 +72,11 @@ Consequences:
 ## Rejected alternatives
 
 - Setting `os.environ.setdefault(...)` inside scripts: hides the contract,
-  breaks user-consented cache reuse (D3), and only covers our own scripts,
-  not e.g. `fermion` invocations.
+  and `setdefault` would let a host value win — the opposite of D3's
+  idempotence. Containment stays an install/runtime contract; scripts stay
+  env-agnostic and portable.
+- Report-and-consented-reuse of a pre-existing host cache (earlier draft of
+  D3): rejected by the owner for simplicity — the duplicate ~700 MB is
+  cheaper than a branch in behavior plus a question to the user.
 - Writing the vars into the user's shell profile: exactly the hazard issue
   #1 reports; forbidden by the delta.

@@ -7,10 +7,11 @@ Issue #1: the `self-contained-install` spec pins `HF_HOME` /
 persistent" — without stating scope. `HF_HOME` is the **global** Hugging
 Face cache root honored by every `huggingface_hub`-based tool, so
 user-global persistence silently redirects unrelated downloads into the
-skill folder, and pre-existing user cache values are neither reported nor
-reused (redundant ~650 MB re-download on machines that already have
-Whisper/Phonon). Measurements (see design.md) also show `deactivate` does
-not undo exported vars and is unavailable in harness child shells.
+skill folder. Measurements (see design.md) also show `deactivate` does not
+undo exported vars and is unavailable in harness child shells. Resolution:
+full separation — the skill is idempotent from the host environment and
+always uses its own in-folder model files; the ~700 MB duplication on
+machines that already cache these models is the accepted cost.
 
 ## What Changes
 
@@ -18,9 +19,8 @@ not undo exported vars and is unavailable in harness child shells.
   - MODIFIED *Model caches pinned in-folder before first use* — pinning is
     confined to the skill's own runtime; user-global shell/desktop files
     are forbidden; per-invocation application named for harnesses that run
-    commands in separate shells.
-  - ADDED *Pre-existing cache configuration never silently clobbered* —
-    report existing values; skill-scoped override or consented reuse.
+    commands in separate shells; host-env values have no effect (full
+    separation, idempotent installs).
 - Deferred to apply/archive: INSTALL.md guidance rework (prefix form
   primary) and two new `@spec_case` doc-contract tests — tracked in
   tasks.md. This change touches nothing outside `openspec/changes/`.
