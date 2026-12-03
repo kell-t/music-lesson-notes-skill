@@ -1,9 +1,12 @@
 """Meta tests: bidirectional traceability between specs and test suite.
 
-Direction 1: every scenario in the openspec tree (living specs + open
-change deltas) must be claimed by at least one @spec_case test.
-Direction 2: every @spec_case must point at an existing scenario.
-Run the whole suite; a lone meta run sees an empty registry.
+Direction 1: every scenario in the LIVING specs must be claimed by at least
+one @spec_case test. Open change deltas (openspec/changes/<id>/specs/) are
+NOT yet contracts — their scenarios' tests land with the apply step, and
+archiving moves them into the living specs where this gate catches any
+missing test. (Structure checks still apply to deltas below.)
+Direction 2: every @spec_case must point at an existing scenario (living or
+open-change). Run the whole suite; a lone meta run sees an empty registry.
 """
 from pathlib import Path
 
@@ -39,9 +42,10 @@ def parsed_scenarios():
 def test_every_scenario_has_at_least_one_test():
     claimed = {(c, r, s) for c, r, s, _ in SPEC_CASES}
     missing = [f"{c} :: {r} :: {s}"
-               for (c, r), scns in parsed_scenarios().items() for s in scns
+               for (c, r), scns in parsed_scenarios().items()
+               if c.startswith(LIVING_PREFIX) for s in scns
                if (c, r, s) not in claimed]
-    assert not missing, ("scenarios without tests — add:\\n  "
+    assert not missing, ("living-spec scenarios without tests — add:\\n  "
                          + "\n  ".join(missing))
 
 
