@@ -1,0 +1,74 @@
+# Design: cache-pin-scoping
+
+Findings behind the delta, all measured on this fleet (Dec 3 2026),
+runtime = agent harness where **each command runs as a child of one
+persistent session shell**.
+
+## F1 — HF_HOME is global, not Whisper-local
+
+`HF_HOME` is the Hugging Face Hub cache root (`huggingface_hub`): every
+tool in that family (faster-whisper, transformers, …) reads it. Exported
+user-wide it redirects ALL hub downloads into the skill folder. This is
+the host-environment risk raised in issue #1.
+
+## F2 — fermion's real cache chain contradicts our docs
+
+`fermion` (Phonon CLI) resolves its cache dir as
+`FERMION_CACHE_DIR` → fallback `HF_HOME` (fermion/cli.py:184-191).
+INSTALL.md claimed "Phonon does not read HF_HOME" — wrong. Pin both vars
+explicitly; do not rely on the fallback.
+
+## F3 — env var semantics that decide everything
+
+- Child processes inherit a snapshot of the parent environment at spawn;
+  later parent changes never reach already-running processes.
+- Per-command prefix `VAR=val cmd` sets the value in that one command's
+  environment — nothing in the shell changes.
+- `(source activate && cmd)` runs activation inside a subshell — all its
+  effects die with the subshell.
+- Last write wins: an export made after venv activation in the same shell
+  overrides the activation's value for anything run from it.
+
+## F4 — measured: activate+export leaks in persistent-session harnesses
+
+Tested across separate commands in ONE persistent terminal session:
+
+| step | observed after |
+|---|---|
+| outer `export HF_HOME=/user/global/cache` | persists across later commands (session env) |
+| `(source <skill venv>/activate && export HF_HOME=…)` | outer shell **untouched**: `HF_HOME` unchanged, `VIRTUAL_ENV` unset, PATH clean |
+| `source <skill venv>/activate && export HF_HOME=…` | `HF_HOME`, `VIRTUAL_ENV`, venv PATH entry **persist into every later command** |
+| `deactivate` in a LATER command | **no-op** — `deactivate` is a shell function, and functions are not exported; harness child shells inherit the env vars but not the function |
+
+Consequences:
+1. `deactivate` restores only `PATH`/`VIRTUAL_ENV`/`PS1` even when
+   available — `HF_HOME` exports survive leaving the venv (leak direction
+   = skill → user shell, mirror image of issue #1).
+2. In agent harnesses, one activate+export permanently poisons the session
+   with no in-band repair path (manual `unset` + PATH surgery required —
+   performed to restore the test session).
+
+## Decisions
+
+- **D1: per-invocation prefix is the primary pinning mechanism** —
+  `HF_HOME=<skill>/.cache FERMION_CACHE_DIR=<skill>/.cache/fermion <cmd>`.
+  Applied at exec time, it overrides whatever the shell holds (covers a
+  user's later export — issue #1's case 2), needs no activation (covers
+  forget-to-activate), leaves no residue, and works in per-command child
+  shells.
+- **D2: activate+export demoted** to interactive convenience, with the
+  deactivate-leak and later-export caveats documented.
+- **D3: pre-existing user values are reported, never silently clobbered**
+  — skill-scoped override, or consented reuse of the existing cache
+  (avoids the ~650 MB re-download; keeps the user's global config intact).
+- **D4: no script-side env mutation.** Scripts stay env-agnostic;
+  containment is an install/runtime contract, keeping scripts testable and
+  portable.
+
+## Rejected alternatives
+
+- Setting `os.environ.setdefault(...)` inside scripts: hides the contract,
+  breaks user-consented cache reuse (D3), and only covers our own scripts,
+  not e.g. `fermion` invocations.
+- Writing the vars into the user's shell profile: exactly the hazard issue
+  #1 reports; forbidden by the delta.
