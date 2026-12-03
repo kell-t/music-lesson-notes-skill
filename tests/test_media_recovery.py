@@ -33,8 +33,10 @@ def make_spanned(tmp_path, corrupt=None):
         entry, crc, size = info.filename, info.CRC, info.file_size
     spanned = tmp_path / "spanned"
     spanned.mkdir()
-    subprocess.run(["zip", "-q", "-s", "300k", str(src.name),
-                    "-o", str(spanned / "parts.zip")],
+    # NB: no -o here (zip's -o means 'move files into existing archive');
+    # with -s, zip writes <name>.z01..zNN + <name>.zip
+    subprocess.run(["zip", "-q", "-s", "300k", str(spanned / "parts.zip"),
+                    src.name],
                    cwd=str(tmp_path), check=True)
     parts = sorted(spanned.glob("parts.z*"),
                    key=lambda p: (p.suffix != ".z01", p.name))
@@ -59,6 +61,9 @@ def verify(concatenated: Path, expected_parts: int, entry, crc, size):
     eocd = raw[idx:idx + 22]
     (_, dsk, cd_dsk, n_ent, total_ent, cd_size, cd_off,
      _cl) = struct.unpack("<IHHHHIIH", eocd)
+    # declared volume count (EOCD this-disk is 0-based) must match the parts
+    assert dsk + 1 == expected_parts, \
+        f"EOCD declares {dsk + 1} volumes, got {expected_parts} parts"
     # spanned archives: unzip -t on the concatenation is the shell fallback
     r = subprocess.run(["unzip", "-t", "-qq", str(concatenated)],
                        capture_output=True, text=True)
