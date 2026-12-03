@@ -63,9 +63,23 @@ ffmpeg -version            # must be on PATH
 cd <skill-folder>
 python3 -m venv .venv                          # inside the skill folder
 source .venv/bin/activate
-pip install -r requirements.txt                # all deps incl. engine B (Phonon)
-export HF_HOME="$PWD/.cache"                   # keep model downloads inside the skill folder
+pip install -r requirements.txt                # ALL deps, both engines — see note below
+export HF_HOME="$PWD/.cache"                   # keep Whisper model downloads inside the skill folder
+export FERMION_CACHE_DIR="$PWD/.cache/fermion" # Phonon ignores HF_HOME; cache it in-folder too
 python3 -m py_compile scripts/*.py             # all seven scripts must compile
+```
+
+**Install everything, ask nothing about components.** `requirements.txt` is the complete,
+assumed install — engine A, engine B, and rendering together. Do not offer the user a menu of
+packages or skip engine B to "save space"; dual-engine fusion is the pack's core guarantee and a
+partial install voids it. The only user questions during install are the §1 location questions.
+
+**Prefetch both models in the same setup pass** (do not defer downloads to the first lesson):
+
+```bash
+source .venv/bin/activate
+python3 -c "from faster_whisper import WhisperModel; WhisperModel('small', device='cpu', compute_type='int8'); print('engine A model cached')"
+fermion transcribe phonon-2.5-en --download-only
 ```
 
 - **Engine B (dual-engine fusion):** `pip install fermion-research` puts the `fermion` CLI
@@ -75,12 +89,13 @@ python3 -m py_compile scripts/*.py             # all seven scripts must compile
   `fermion transcribe phonon-2.5-en RECORDING --hotwords "vibrato, detache, intonation, ..." --json > gen/<lesson-id>/engine-b.json`
   (`--json` output carries per-segment timestamps and feeds `transcript_diff.py` directly;
   `phonon-2.5-en` ~158 MB EN, `phonon-2.5` covers 25 languages, `fermion models` lists the rest;
-  first run downloads into `HF_HOME`.) If no second engine is installed, runs proceed in
+  downloads go to `FERMION_CACHE_DIR`, not `HF_HOME`.) If no second engine is installed, runs proceed in
   single-engine degraded mode and must say so in the notes.
-- Set `HF_HOME` (or the harness's equivalent cache dir) **before the first transcription** — the
-  first run downloads a Whisper model (~500 MB for `small`), and you want it cached in the skill
-  folder, not in the user's home cache. Make the setting persistent (the project rules file or the
-  venv's `activate` script) so later sessions inherit it.
+- Set `HF_HOME` and `FERMION_CACHE_DIR` (or the harness's equivalent cache dirs) **before the
+  first transcription** — Phonon does not read `HF_HOME`. Both model downloads (Whisper ~500 MB
+  for `small`; Phonon ~158 MB) want to be cached in the skill
+  folder, not in the user's home cache. Make the settings persistent (the project rules file or the
+  venv's `activate` script) so later sessions inherit them.
 The visual QA step wants a vision-capable tool (Hermes: `vision_analyze`). Without one, fall
 back to the programmatic text-layer check from `scripts/qa_render.py` and tell the user visual QA
 is degraded.

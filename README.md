@@ -55,8 +55,9 @@ All setup stays inside the skill folder (self-contained) unless you want it else
 cd music-lesson-notes-skill
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt   # incl. engine B (Phonon) for dual-engine fusion
+pip install -r requirements.txt   # everything, both engines — no component menu
 export HF_HOME="$PWD/.cache"   # model caches stay in the skill folder
+export FERMION_CACHE_DIR="$PWD/.cache/fermion"   # Phonon ignores HF_HOME
 ```
 
 The first transcription downloads a Whisper model (~500 MB for `small`); with `HF_HOME` set it is cached inside the skill folder. The QA step wants a vision-capable tool (Hermes: `vision_analyze`); without one, run the programmatic text check from `qa_render.py` output manually (search extracted text for stray `*` markup).
