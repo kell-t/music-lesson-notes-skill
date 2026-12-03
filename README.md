@@ -67,9 +67,10 @@ The first transcription downloads a Whisper model (~500 MB for `small`); with `H
    doing this.
 2. **Project install** — copy the folder into the project's own `.<agent>/skills/` directory.
    Scoped to that project; nothing lands in your home.
-3. **Self-contained** — no copy at all: open this folder itself as the project (recommended for
-   using the skill on its own — runtime dirs are gitignored, updates are `git pull`), or let your
-   agent read the skill files directly from wherever the clone sits inside your project.
+3. **Self-contained (in place)** — no copy at all: the skill is used exactly where the clone
+   sits; everything it needs and generates stays inside its own folder (gitignored). Your agent
+   may suggest opening the folder itself as the project (updates are then just `git pull`), or
+   simply read the skill files in place from your project.
 
 New sessions pick it up (Hermes indexes automatically); verify with the agent: *"list your skills and check music-lesson-notes-skill is available."*
 

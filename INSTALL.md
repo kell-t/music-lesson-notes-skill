@@ -24,14 +24,14 @@ states 2 and 3 before state 1:
 2. **Project install** — copy this folder into the *project's* agent skills directory,
    `.<agent>/skills/` (e.g. `.hermes/skills/` inside the project root, or the harness's
    project-scoped equivalent). Scoped to that project only; nothing touches the user's home.
-3. **Self-contained (no install)** — the skill folder already exists somewhere (a clone sitting
-   in or beside the workspace) and is used in place:
-   - Preferably **prompt the user to open the skill folder itself as the project** — `SKILL.md`
-     is already at the repo root, the runtime dirs (`.venv/`, `.cache/`, `lesson-notes/`, `gen/`)
-     are gitignored, and updates are just `git pull`.
-   - Otherwise **fall back to reading the skill files directly from the parent project folder**:
-     wire the project's agent rules to the folder's path (or load `SKILL.md` on lesson-recording
-     tasks) — no copy anywhere.
+3. **Self-contained (in place, no install)** — the folder stays exactly where it is and is used
+   from there; because all runtime artifacts (`.venv/`, `.cache/`, `lesson-notes/`, `gen/`) live
+   inside it and are gitignored, the skill works from any location:
+   - The agent may **suggest opening the skill folder itself as the project** (cleanest: updates
+     are just `git pull`).
+   - Otherwise it **reads the skill files directly in place** from the parent project folder —
+     wire the project's agent rules to the folder's path, or load `SKILL.md` on lesson-recording
+     tasks. No copy anywhere, ever.
 
 Harnesses with no skills directory at all: the agent keeps `SKILL.md` as a pasted/attached
 working procedure, runs the scripts from the skill folder's venv, and has transcripts / results
