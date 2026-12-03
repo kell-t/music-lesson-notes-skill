@@ -1,8 +1,0 @@
-Initial release: music-lesson-notes-skill
-
-Generalized lesson-notes skill pack (violin example retained), MIT,
-first release — versioning via GitHub releases. Agent-facing INSTALL.md:
-scope choice (project default / home ~/.harness-home/skills), self-contained
-venv + model cache, lesson-notes/ and gen/<lesson-id>/ layout, direct
-notes sharing, optimal-model report, reasoning-effort schedule with
-prompt-cache probe.
