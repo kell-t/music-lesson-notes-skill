@@ -50,14 +50,21 @@ Consequences:
 
 ## Decisions
 
-- **D1: per-invocation prefix is the primary pinning mechanism** —
+- **D1: per-invocation prefix is the SOLE pinning mechanism (owner
+  settlement, 2026-12-04)** —
   `HF_HOME=<skill>/.cache FERMION_CACHE_DIR=<skill>/.cache/fermion <cmd>`.
   Applied at exec time, it overrides whatever the shell holds (covers a
   user's later export — issue #1's case 2), needs no activation (covers
   forget-to-activate), leaves no residue, and works in per-command child
-  shells.
-- **D2: activate+export demoted** to interactive convenience, with the
-  deactivate-leak and later-export caveats documented.
+  shells. One rule, no judgment calls about which shells are safe to
+  export in.
+- **D2: exports are not a pinning mechanism at all.** F4 showed exports
+  in persistent-session shells leak past `deactivate` and cannot be undone
+  in harness child shells; a prefix does everything an export does for the
+  skill with none of that surface. venv `activate` remains an optional
+  interactive PATH convenience only — never used to pin cache vars;
+  scripted invocation prefers `.venv/bin/python` so activation is not even
+  needed.
 - **D3: full separation — the skill always uses its own in-folder caches.**
   Host `HF_HOME`/`FERMION_CACHE_DIR` values are neither consulted nor
   reused; the per-invocation prefix overrides whatever was inherited.

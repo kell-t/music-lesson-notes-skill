@@ -17,12 +17,11 @@ machines that already cache these models is the accepted cost.
 
 - `self-contained-install`:
   - MODIFIED *Model caches pinned in-folder before first use* — pinning is
-    confined to the skill's own runtime; user-global shell/desktop files
-    are forbidden; per-invocation application named for harnesses that run
-    commands in separate shells; host-env values have no effect (full
+    applied per invocation as env-var prefixes (the SOLE mechanism; no
+    exports or shell state); host-env values have no effect (full
     separation, idempotent installs).
-- Deferred to apply/archive: INSTALL.md guidance rework (prefix form
-  primary) and two new `@spec_case` doc-contract tests — tracked in
+- Deferred to apply/archive: INSTALL.md guidance rework
+  (prefix form as sole mechanism) and two new `@spec_case` doc-contract tests — tracked in
   tasks.md. This change touches nothing outside `openspec/changes/`.
 
 ## Impact
