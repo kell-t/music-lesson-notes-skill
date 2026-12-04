@@ -7,7 +7,8 @@
 ## 2. Apply (separate PR per repo convention)
 - [x] `scripts/grab_frames.py`: SRC + numeric-second timestamps (+ context
   seconds flag) -> ~960 px JPEGs named `f<sec>.jpg` + manifest in
-  `gen/<lesson-id>/`; fail fast on `MM:SS` args with conversion hint
+  `gen/<lesson-id>/`; accepts transcript forms (MM:SS/HH:MM:SS) verbatim,
+  converts internally; fails fast on malformed tokens
 - [x] SKILL.md: insert frame tie-breaker step AFTER clip re-transcription;
   triggers (attribution / object-action / implausible agreement / deictic
   homework) and anti-triggers (wording, negations, numbers, proper nouns);
@@ -19,7 +20,7 @@
 - [x] Doc-contract tests for the new spec scenarios (@spec_case, keyed to
   `screen-aware-frames`)
 - [x] Unit-test grab_frames against a synthetic clip (ffmpeg-generated):
-  naming, count, MM:SS rejection
+  naming, count; transcript-form conversion; malformed rejection
 
 ## 3. Archive (separate PR per repo convention)
 - [ ] Merge delta into living `specs/frame-analysis/spec.md`; remove change

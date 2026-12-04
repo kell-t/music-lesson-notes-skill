@@ -57,6 +57,9 @@ audio answers (clip re-transcription channel).
 ### D3 — Extraction mechanics (brief §3 traps)
 
 - `-ss` takes **numeric seconds only** (`18:55` → `1135`); `MM:SS` strings
+  (apply-PR amendment: `grab_frames.py` accepts transcript forms verbatim
+  and converts internally — deterministic arithmetic belongs in tested
+  code, not in the agent's head, and transcripts quote `MM:SS` natively)
   fail with `Invalid duration for option ss`.
 - Scale ~960 px wide JPEG: enough for pose/mouth/gesture reading, small
   enough for fast vision calls (measured 26–30 KB/frame).

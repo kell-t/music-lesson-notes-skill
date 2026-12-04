@@ -32,7 +32,7 @@ def _skill_step5() -> str:
 def test_targeted_pull_writes_named_frames_and_manifest(small_video, tmp_path):
     out = tmp_path / "frames"
     r = subprocess.run(
-        [sys.executable, str(SCRIPT), str(small_video), "0", "1", "--outdir", str(out)],
+        [sys.executable, str(SCRIPT), str(small_video), "0", "0:01", "--outdir", str(out)],
         capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     assert (out / "f0.jpg").exists() and (out / "f1.jpg").exists()
@@ -42,13 +42,27 @@ def test_targeted_pull_writes_named_frames_and_manifest(small_video, tmp_path):
 
 
 @spec_case(CHANGE, "Frames are pulled for open adjudication questions, not swept",
-           "MM:SS timestamps rejected")
-def test_mmss_argument_fails_fast_with_conversion(tmp_path):
+           "Transcript timestamps accepted verbatim")
+def test_transcript_form_converted_internally():
+    sys.path.insert(0, str(SCRIPT.parent))
+    from grab_frames import parse_ts, plan_seconds
+    assert parse_ts("18:55") == 1135
+    assert parse_ts("1:02:03") == 3723
+    assert parse_ts("1135") == 1135
+    # dedupe across forms: 1135 and 18:55 are one frame
+    assert plan_seconds(["1135", "18:55"], 0) == [1135]
+
+
+@spec_case(CHANGE, "Frames are pulled for open adjudication questions, not swept",
+           "Malformed timestamps rejected")
+def test_malformed_timestamp_fails_before_ffmpeg(tmp_path):
+    # rc 2 + clear message even though the source does not exist:
+    # parsing fails before any ffmpeg invocation
     r = subprocess.run(
-        [sys.executable, str(SCRIPT), str(tmp_path / "ignored.mp4"), "1:30"],
+        [sys.executable, str(SCRIPT), str(tmp_path / "ignored.mp4"), "1:75"],
         capture_output=True, text=True)
     assert r.returncode == 2
-    assert "-> 90" in r.stderr  # conversion hint, not a mystery ffmpeg error
+    assert "1:75" in r.stderr and "MM:SS" in r.stderr
 
 
 # ---- doc-contract: SKILL.md step 5 -----------------------------------------

@@ -50,7 +50,7 @@ Do **not** pull frames to settle wording, negations, numbers, or proper nouns �
    - `-ss` values must be numeric seconds; `MM:SS` strings fail (`Invalid duration for option ss`).
    - Scale to ~960 px wide: enough for pose/mouth/gesture reading, small enough for fast vision calls.
    - Name files by timestamp (`f1135.jpg`) so the trail is self-documenting.
-   - In this pack, `scripts/grab_frames.py` wraps all of this (context frames, manifest, MM:SS rejection).
+   - In this pack, `scripts/grab_frames.py` wraps all of this (context frames, manifest, and the seconds conversion — paste the transcript's `MM:SS` directly).
 4. **Inspect with a vision model, one frame per call, serially.** Parallel vision calls time out; keep prompts bounded and observable-only:
    - State the layout first — *observed in source:* "student = large main tile; teacher = small PiP inset"; derive the layout from the frames, never assume it for a different source.
    - Ask only machine-checkable questions: *Which tile shows an open mouth / who appears to be speaking? Is the student's bow on the string / is she playing? Is her right hand raised off the bow?*

@@ -8,35 +8,44 @@ playbook). This script only extracts; interpretation is done by the
 agent harness's own vision tool, serially, never from a script.
 
 Usage:
-    grab_frames.py SRC SECONDS [SECONDS ...] [--context N] [--width W]
+    grab_frames.py SRC TIMESTAMP [TIMESTAMP ...] [--context N] [--width W]
                    [--outdir DIR]
 
-Timestamps are numeric seconds (18:55 -> 1135); MM:SS arguments are
-rejected because ffmpeg -ss fails on them mid-run.
+Timestamps are accepted verbatim from transcripts - MM:SS or HH:MM:SS
+(18:55) or plain seconds (1135) - and converted here, because raw
+ffmpeg -ss accepts only numeric seconds and fails mid-run on MM:SS.
 """
 from __future__ import annotations
 
 import argparse
-import re
 import subprocess
 import sys
 from pathlib import Path
 
-_MMSS = re.compile(r"^\d+:\d{1,2}$")
-
 
 def parse_ts(token: str) -> int:
-    """Return seconds for a numeric token; fail fast on MM:SS with a hint."""
-    if _MMSS.match(token):
-        mins, secs = (int(part) for part in token.split(":"))
-        raise ValueError(
-            f"'{token}' is MM:SS; ffmpeg -ss needs numeric seconds "
-            f"-> {mins * 60 + secs}"
-        )
+    """Seconds for a plain-integer or transcript-style MM:SS / HH:MM:SS token.
+
+    Transcript timestamps are accepted verbatim so agents never do the
+    conversion in their head; the colon form exists because raw
+    `ffmpeg -ss MM:SS` fails mid-run, so the wrapper converts instead.
+    """
+    if ":" in token:
+        parts = token.split(":")
+        if len(parts) not in (2, 3) or not all(p.isdigit() for p in parts) \
+                or any(int(p) > 59 for p in parts[1:]):
+            raise ValueError(
+                f"'{token}' is not a valid MM:SS / HH:MM:SS timestamp "
+                f"(or give plain seconds)"
+            )
+        seconds = 0
+        for part in parts:
+            seconds = seconds * 60 + int(part)
+        return seconds
     try:
         value = int(token)
     except ValueError as exc:
-        raise ValueError(f"timestamp '{token}' is not an integer number of seconds") from exc
+        raise ValueError(f"timestamp '{token}' is not seconds or MM:SS") from exc
     if value < 0:
         raise ValueError(f"timestamp {value} is negative")
     return value
@@ -72,7 +81,8 @@ def main(argv: list[str] | None = None) -> int:
                     "(observable-only; never score content).",
     )
     ap.add_argument("src", help="source video (keep it through the whole run)")
-    ap.add_argument("timestamps", nargs="+", help="numeric seconds, e.g. 1135")
+    ap.add_argument("timestamps", nargs="+",
+                    help="transcript timestamps (18:55) or plain seconds (1135)")
     ap.add_argument("--context", type=int, default=0,
                     help="also grab N s before/after each timestamp (speaking "
                          "drifts from transcript timestamps)")

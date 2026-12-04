@@ -11,15 +11,23 @@ negation, number and proper-noun questions SHALL stay in the audio
 channels.
 
 #### Scenario: Targeted pull on a video source
-- **WHEN** `scripts/grab_frames.py` is run with numeric-second timestamps
-  on the retained source video
+- **WHEN** `scripts/grab_frames.py` is run with timestamps on the retained
+  source video
 - **THEN** ~960 px JPEGs named by timestamp plus a manifest are written to
   the lesson's gen folder
 
-#### Scenario: MM:SS timestamps rejected
-- **WHEN** a timestamp is given as an `MM:SS` string
-- **THEN** extraction fails fast with guidance to convert to numeric
-  seconds
+#### Scenario: Transcript timestamps accepted verbatim
+- **WHEN** timestamps are pasted straight from the transcript or
+  adjudication list — `MM:SS`/`HH:MM:SS` or plain seconds
+- **THEN** extraction proceeds identically (the script performs the
+  seconds conversion; the agent never does it by hand) and frames are
+  named by the converted seconds
+
+#### Scenario: Malformed timestamps rejected
+- **WHEN** a timestamp is neither plain seconds nor a valid
+  `MM:SS`/`HH:MM:SS` (e.g. `1:75`, `abc`)
+- **THEN** extraction fails fast with a clear message, before any ffmpeg
+  invocation
 
 #### Scenario: Audio-only source skips the step
 - **WHEN** the lesson source contains no video track
