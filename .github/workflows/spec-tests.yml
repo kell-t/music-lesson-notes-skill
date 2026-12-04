@@ -41,27 +41,6 @@ jobs:
       - name: strict validate
         run: openspec validate --all --strict --no-interactive
 
-  type-check:
-    runs-on: ubuntu-latest
-    steps:
-      - name: clone (raw git - actions/checkout cannot fetch sha256-object-format repos)
-        run: |
-          git init -q --object-format=sha256 .
-          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}"
-          git -c protocol.version=2 fetch -q --depth=1 origin "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-      - name: install checker
-        run: |
-          python -m venv .venv-mypy
-          .venv-mypy/bin/pip install -q -r requirements.txt -r tests/requirements.txt
-      - name: compile floor (syntax of every shipped script)
-        run: python -m py_compile scripts/*.py
-      - name: type check (ratchet - signature hints required for new files)
-        run: .venv-mypy/bin/mypy scripts
-
   contract-tests:
     runs-on: ubuntu-latest
     steps:
@@ -78,6 +57,10 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/pip install -r requirements.txt -r tests/requirements.txt
+      - name: compile floor (syntax of every shipped script)
+        run: python -m py_compile scripts/*.py
+      - name: type check (ratchet - signature hints required for new files)
+        run: .venv/bin/mypy scripts
       - name: ffmpeg (required by media fixtures; not preinstalled on the runner)
         run: sudo apt-get update -qq && sudo apt-get -y install -qq ffmpeg
       - name: offline tier (PR gate)

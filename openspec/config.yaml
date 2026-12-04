@@ -64,10 +64,11 @@ testing: |
       pytest -m "not network"
   - Full tier (also runs real model passes; slow):
       pytest
-  - Compile floor — REQUIRED in development (CI type-check job), ENCOURAGED
+  - Compile floor — REQUIRED in development (CI spec-tests job), ENCOURAGED
     on active installs after editing any script (zero dependencies):
       python -m py_compile scripts/*.py
-  - Type check — REQUIRED in development (CI type-check job, mypy),
+  - Type check — REQUIRED in development (CI spec-tests job, mypy; runs
+    BEFORE the runtime tests so type failures surface first),
     good-to-have OPTIONAL on active installs:
       mypy scripts
     Policy: annotate function parameters and returns (signature hints).
