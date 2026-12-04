@@ -1,18 +1,25 @@
 # Tasks: screen-aware frame analysis
 
 ## 1. Propose (this PR)
-- [x] proposal.md, design.md, delta spec `specs/frame-analysis/spec.md`
+- [x] proposal.md, design.md (incl. Appendix: production brief adoption),
+  delta spec `specs/frame-analysis/spec.md`
 
 ## 2. Apply (separate PR per repo convention)
-- [ ] `scripts/sample_frames.py`: sparse-uniform + scene-change sampling,
-  ~960 px JPEG, default cap ~15 frames, timestamped manifest in
-  `gen/<lesson-id>/`, prefix-only cache rules do not apply (ffmpeg only)
-- [ ] SKILL.md: insert frame-analysis step after media intake; scope it by
-  the D3 evidence rule (permitted/forbidden lists); audio-only mode wording
+- [ ] `scripts/grab_frames.py`: SRC + numeric-second timestamps (+ context
+  seconds flag) -> ~960 px JPEGs named `f<sec>.jpg` + manifest in
+  `gen/<lesson-id>/`; fail fast on `MM:SS` args with conversion hint
+- [ ] SKILL.md: insert frame tie-breaker step AFTER clip re-transcription;
+  triggers (attribution / object-action / implausible agreement / deictic
+  homework) and anti-triggers (wording, negations, numbers, proper nouns);
+  prompt discipline (layout anchor, observable-only, "inconclusive"
+  allowed, serial calls); prohibitions incl. D4 UI-state carve-out wording
+- [ ] SKILL.md: "keep the source video" note in the intake step
+- [ ] Adjudication trail format guidance (frames line + per-item effect
+  rows; preserve-the-flag pattern)
 - [ ] Doc-contract tests for the new spec scenarios (@spec_case, keyed to
   `screen-aware-frames`)
-- [ ] Sample on the bundled example source if a video is available; else
-  unit-test sampling math + manifest format against a synthetic clip
+- [ ] Unit-test grab_frames against a synthetic clip (ffmpeg-generated):
+  naming, count, MM:SS rejection
 
 ## 3. Archive (separate PR per repo convention)
 - [ ] Merge delta into living `specs/frame-analysis/spec.md`; remove change
