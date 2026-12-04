@@ -56,7 +56,7 @@ jobs:
       - name: install checker
         run: |
           python -m venv .venv-mypy
-          .venv-mypy/bin/pip install -q -r tests/requirements.txt
+          .venv-mypy/bin/pip install -q -r requirements.txt -r tests/requirements.txt
       - name: compile floor (syntax of every shipped script)
         run: python -m py_compile scripts/*.py
       - name: type check (ratchet - signature hints required for new files)
