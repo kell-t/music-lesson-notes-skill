@@ -64,11 +64,12 @@ measure numbers or fingerings from frames SHALL be prohibited outright.
   inconclusive
 
 ### Requirement: Legible lesson-software UI state is admissible as quoted observation
-On screen-recorded sources, lesson-software UI text that is clearly legible
-at extraction scale (e.g. metronome tempo, sync mode) MAY be recorded as a
-verbatim, frame-timestamped, reduced-confidence observation; this covers
-interface state only and never score regions, small chat text, or piece
-identifiers read from score imagery.
+On screen-recorded sources, the skill SHALL treat clearly legible
+lesson-software UI text at extraction scale (e.g. metronome tempo, sync
+mode) as admissible evidence only when recorded verbatim, frame-timestamped
+and at reduced confidence, and SHALL limit this to interface state — never
+score regions, small chat text, or piece identifiers read from score
+imagery.
 
 #### Scenario: UI state quoted
 - **WHEN** a frame clearly renders the platform's tempo or mode controls
