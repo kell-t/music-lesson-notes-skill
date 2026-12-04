@@ -3,12 +3,12 @@
 ## Why
 
 The kit treats lesson video as an audio carrier only: ffmpeg extracts audio,
-everything downstream is transcript work. But the recordings are video calls
-with **no speaker diarisation** — one mixed channel — so the fused transcript
+everything downstream is transcript work. Lesson recordings carry **one
+mixed audio channel with no speaker diarisation**, so the fused transcript
 cannot reliably answer **who said it**, and it cannot ground physical-action
 or deictic claims ("your right hand here", "do this one"). A still frame at
 the timestamp of such an open question answers exactly those: which tile has
-an open mouth, whether the student is mid-play (bow on string), what posture
+an open mouth, whether a player is mid-play (bow on string), what posture
 was demonstrated.
 
 The operating model adopted here comes from a production brief written by the

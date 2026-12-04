@@ -29,15 +29,23 @@ channels.
 ### Requirement: Frames are analysed by the agent's vision tool, serially, with observable-only prompts
 Frame interpretation SHALL be performed with the host agent harness's own
 vision tool, one frame per call, serially; scripts SHALL NOT call vision
-models directly. Prompts SHALL anchor the video-call layout, ask only
-machine-checkable observable questions, accept "inconclusive", and forbid
-interpreting lesson content.
+models directly. Prompts SHALL describe the source's actual video layout as
+observed from the recording itself (layout is never assumed — tile counts,
+sizes and role mapping differ between sources), ask only machine-checkable
+observable questions, accept "inconclusive", and forbid interpreting
+lesson content.
 
 #### Scenario: Harness inspection
 - **WHEN** extracted frames are ready
 - **THEN** SKILL.md directs the agent to inspect them one at a time with
   its vision tool (Hermes: `vision_analyze`) rather than any script-side
   API client
+
+#### Scenario: Layout derived, not assumed
+- **WHEN** the agent prepares frame-inspection prompts for a source
+- **THEN** the layout description (participants, tiles, roles) is taken
+  from what the frames show, and a source without a recognisable
+  call layout is handled without one
 
 ### Requirement: Frame evidence modulates confidence and never creates content
 Frame-derived claims SHALL be limited to observable behaviour and posture
@@ -47,10 +55,10 @@ grounded in the audio, and reading score content, piece names, note names,
 measure numbers or fingerings from frames SHALL be prohibited outright.
 
 #### Scenario: Attribution corroborated
-- **WHEN** a frame at a quoted passage shows the student's mouth closed
-  while playing and the teacher's tile gesturing
-- **THEN** the teacher-attribution reading is corroborated in the audit
-  log with that frame timestamp
+- **WHEN** a frame at a quoted passage shows one participant's mouth closed
+  or hands occupied (e.g. mid-play) while another appears to be speaking
+- **THEN** the attribution reading favouring the speaking participant is
+  corroborated in the audit log with that frame timestamp
 
 #### Scenario: Score reading refused
 - **WHEN** settling an item would require reading notation, piece names,
