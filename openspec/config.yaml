@@ -64,6 +64,17 @@ testing: |
       pytest -m "not network"
   - Full tier (also runs real model passes; slow):
       pytest
+  - Compile floor — REQUIRED in development (CI type-check job), ENCOURAGED
+    on active installs after editing any script (zero dependencies):
+      python -m py_compile scripts/*.py
+  - Type check — REQUIRED in development (CI type-check job, mypy),
+    good-to-have OPTIONAL on active installs:
+      mypy scripts
+    Policy: annotate function parameters and returns (signature hints).
+    Ratchet in mypy.ini: new/edited scripts must be fully hinted; legacy
+    unhinted scripts sit on the whitelist and are removed one line per
+    script as they are hinted. Variable-level strictness intentionally
+    deferred.
   - Run the whole suite, never the meta file alone (the registry is built
     during collection of the other modules).
   - New scenario in a spec -> meta test fails naming it -> add the @spec_case
