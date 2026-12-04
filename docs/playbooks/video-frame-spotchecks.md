@@ -40,17 +40,17 @@ Do **not** pull frames to settle wording, negations, numbers, or proper nouns �
 ## 3. Procedure
 
 1. **Keep the video file.** Extract audio to WAV for transcription as usual, but retain the source `.mp4` — the frame channel requires it.
-2. **Choose timestamps from the adjudication list.** For a question at `MM:SS`, convert to **numeric seconds** (`18:55` → `1135`) and plan a frame at/near it plus, where cheap, one or two context frames a few seconds away (the moment of speaking may drift ± a few seconds from the transcript timestamp).
-3. **Extract single scaled frames** with ffmpeg:
+2. **Choose timestamps from the adjudication list.** For a question at `18:55`, plan a frame at/near it plus, where cheap, one or two context frames a few seconds away (the moment of speaking may drift ± a few seconds from the transcript timestamp). **Never convert timestamps by hand** — paste them in whatever form they appear upstream.
+3. **Extract single scaled frames** with the pack's wrapper:
 
    ```
-   ffmpeg -ss 1135 -i "lesson.mp4" -frames:v 1 -vf scale=960:-1 f1135.jpg
+   python scripts/grab_frames.py "lesson.mp4" 18:55 47:20 --context 5
    ```
 
-   - `-ss` values must be numeric seconds; `MM:SS` strings fail (`Invalid duration for option ss`).
-   - Scale to ~960 px wide: enough for pose/mouth/gesture reading, small enough for fast vision calls.
-   - Name files by timestamp (`f1135.jpg`) so the trail is self-documenting.
-   - In this pack, `scripts/grab_frames.py` wraps all of this (context frames, manifest, and the seconds conversion — paste the transcript's `MM:SS` directly).
+   - Timestamps are accepted **verbatim from upstream formats**: `MM:SS` / `HH:MM:SS` (the `[MM:SS]` transcript trail) or decimal seconds (`1135.3`, engine B's JSON `start` form). The script converts; frames are named by the rounded seconds (`f1135.jpg`, self-documenting trail) and listed in a `frames.tsv` manifest.
+   - **Bare integer seconds are refused** (`1135` → error): a colon-dropped `11:35` is indistinguishable from `1135`, and a silently wrong frame is worse than a loud failure. Malformed tokens fail before any ffmpeg runs, with the accepted forms named — read the message and re-paste.
+   - `--context 5` adds ±5 s neighbours in the same call.
+   - Raw ffmpeg reference (the reason the wrapper exists): `ffmpeg -ss 1135 -i "lesson.mp4" -frames:v 1 -vf scale=960:-1 f1135.jpg` — raw `-ss` accepts only numeric seconds and fails mid-run on `MM:SS` strings, which is precisely the trap the wrapper turns into a fast, instructive error.
 4. **Inspect with a vision model, one frame per call, serially.** Parallel vision calls time out; keep prompts bounded and observable-only:
    - State the layout first — *observed in source:* "student = large main tile; teacher = small PiP inset"; derive the layout from the frames, never assume it for a different source.
    - Ask only machine-checkable questions: *Which tile shows an open mouth / who appears to be speaking? Is the student's bow on the string / is she playing? Is her right hand raised off the bow?*
