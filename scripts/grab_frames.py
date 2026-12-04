@@ -11,24 +11,33 @@ Usage:
     grab_frames.py SRC TIMESTAMP [TIMESTAMP ...] [--context N] [--width W]
                    [--outdir DIR]
 
-Timestamps are accepted verbatim from transcripts - MM:SS or HH:MM:SS
-(18:55) or plain seconds (1135) - and converted here, because raw
-ffmpeg -ss accepts only numeric seconds and fails mid-run on MM:SS.
+Timestamps are accepted verbatim from upstream formats - MM:SS /
+HH:MM:SS (transcript trail) or decimal seconds (1135.3, engine B's
+JSON) - and converted here, because raw ffmpeg -ss accepts only
+numeric seconds and fails mid-run on MM:SS. Bare integers are
+REJECTED: "1135" is indistinguishable from a colon-dropped "11:35",
+and a silently wrong frame is worse than a loud error.
 """
 from __future__ import annotations
 
 import argparse
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 
-def parse_ts(token: str) -> int:
-    """Seconds for a plain-integer or transcript-style MM:SS / HH:MM:SS token.
+_DECIMAL_RE = re.compile(r"^(?:\d+\.\d*|\.\d+)$")
 
-    Transcript timestamps are accepted verbatim so agents never do the
-    conversion in their head; the colon form exists because raw
-    `ffmpeg -ss MM:SS` fails mid-run, so the wrapper converts instead.
+
+def parse_ts(token: str) -> int:
+    """Seconds for a transcript-style timestamp or decimal-seconds token.
+
+    Accepted: MM:SS, HH:MM:SS (transcript/adjudication forms, pasted
+    verbatim) and decimal seconds as written digits (1135.3, as engine B's
+    JSON reports them). Rejected: bare integers - "1135" is ambiguous with
+    a colon-dropped "11:35", and a frame silently taken at the wrong time
+    is worse than a loud error.
     """
     if ":" in token:
         parts = token.split(":")
@@ -36,19 +45,18 @@ def parse_ts(token: str) -> int:
                 or any(int(p) > 59 for p in parts[1:]):
             raise ValueError(
                 f"'{token}' is not a valid MM:SS / HH:MM:SS timestamp "
-                f"(or give plain seconds)"
+                f"(use e.g. 18:55, 1:02:03, or decimal 1135.3)"
             )
         seconds = 0
         for part in parts:
             seconds = seconds * 60 + int(part)
         return seconds
-    try:
-        value = int(token)
-    except ValueError as exc:
-        raise ValueError(f"timestamp '{token}' is not seconds or MM:SS") from exc
-    if value < 0:
-        raise ValueError(f"timestamp {value} is negative")
-    return value
+    if _DECIMAL_RE.match(token):
+        return round(float(token))
+    raise ValueError(
+        f"'{token}' is bare seconds - ambiguous with a colon-dropped "
+        f"MM:SS (1135 vs 11:35). Use 18:55 / 1:02:03 / 1135.3"
+    )
 
 
 def grab(src: Path, sec: int, out_dir: Path, width: int = 960) -> Path:
@@ -82,7 +90,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     ap.add_argument("src", help="source video (keep it through the whole run)")
     ap.add_argument("timestamps", nargs="+",
-                    help="transcript timestamps (18:55) or plain seconds (1135)")
+                    help="transcript timestamps (18:55, 1:02:03) or "
+                    "decimal seconds (1135.3); bare integers are rejected")
     ap.add_argument("--context", type=int, default=0,
                     help="also grab N s before/after each timestamp (speaking "
                          "drifts from transcript timestamps)")

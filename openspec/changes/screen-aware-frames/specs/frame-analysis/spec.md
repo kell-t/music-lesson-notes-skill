@@ -17,17 +17,19 @@ channels.
   the lesson's gen folder
 
 #### Scenario: Transcript timestamps accepted verbatim
-- **WHEN** timestamps are pasted straight from the transcript or
-  adjudication list — `MM:SS`/`HH:MM:SS` or plain seconds
+- **WHEN** timestamps are pasted straight from upstream formats —
+  `MM:SS`/`HH:MM:SS` (transcript trail) or decimal seconds (engine B's
+  JSON `start` values)
 - **THEN** extraction proceeds identically (the script performs the
-  seconds conversion; the agent never does it by hand) and frames are
-  named by the converted seconds
+  conversion; the agent never does it by hand) and frames are named by
+  the rounded seconds
 
 #### Scenario: Malformed timestamps rejected
-- **WHEN** a timestamp is neither plain seconds nor a valid
-  `MM:SS`/`HH:MM:SS` (e.g. `1:75`, `abc`)
-- **THEN** extraction fails fast with a clear message, before any ffmpeg
-  invocation
+- **WHEN** a timestamp is malformed (`1:75`, `abc`) or a bare integer
+  (`1135` — indistinguishable from a colon-dropped `11:35`, so the
+  ambiguity is refused rather than guessed)
+- **THEN** extraction fails fast with a message naming the accepted
+  forms, before any ffmpeg invocation
 
 #### Scenario: Audio-only source skips the step
 - **WHEN** the lesson source contains no video track

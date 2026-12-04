@@ -32,7 +32,7 @@ def _skill_step5() -> str:
 def test_targeted_pull_writes_named_frames_and_manifest(small_video, tmp_path):
     out = tmp_path / "frames"
     r = subprocess.run(
-        [sys.executable, str(SCRIPT), str(small_video), "0", "0:01", "--outdir", str(out)],
+        [sys.executable, str(SCRIPT), str(small_video), "0.4", "0:01", "--outdir", str(out)],
         capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     assert (out / "f0.jpg").exists() and (out / "f1.jpg").exists()
@@ -48,9 +48,16 @@ def test_transcript_form_converted_internally():
     from grab_frames import parse_ts, plan_seconds
     assert parse_ts("18:55") == 1135
     assert parse_ts("1:02:03") == 3723
-    assert parse_ts("1135") == 1135
-    # dedupe across forms: 1135 and 18:55 are one frame
-    assert plan_seconds(["1135", "18:55"], 0) == [1135]
+    assert parse_ts("1135.3") == 1135          # engine B decimal seconds
+    # dedupe across forms: 1135.3 and 18:55 are one frame
+    assert plan_seconds(["1135.3", "18:55"], 0) == [1135]
+    for bad in ("1135", "1e3", "0", "1:75", "abc", "-5.2"):
+        try:
+            parse_ts(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"{bad!r} must be rejected")
 
 
 @spec_case(CHANGE, "Frames are pulled for open adjudication questions, not swept",
@@ -58,11 +65,12 @@ def test_transcript_form_converted_internally():
 def test_malformed_timestamp_fails_before_ffmpeg(tmp_path):
     # rc 2 + clear message even though the source does not exist:
     # parsing fails before any ffmpeg invocation
-    r = subprocess.run(
-        [sys.executable, str(SCRIPT), str(tmp_path / "ignored.mp4"), "1:75"],
-        capture_output=True, text=True)
-    assert r.returncode == 2
-    assert "1:75" in r.stderr and "MM:SS" in r.stderr
+    for bad in ("1:75", "1135"):
+        r = subprocess.run(
+            [sys.executable, str(SCRIPT), str(tmp_path / "ignored.mp4"), bad],
+            capture_output=True, text=True)
+        assert r.returncode == 2, bad
+        assert bad in r.stderr and "18:55" in r.stderr  # names accepted forms
 
 
 # ---- doc-contract: SKILL.md step 5 -----------------------------------------

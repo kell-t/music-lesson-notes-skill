@@ -94,7 +94,7 @@ The agent will transcribe, draft the notes, build the PDF, QA every page visuall
 | transcribe.py | `python scripts/transcribe.py INPUT.mp4 OUT.txt [--model small] [--lang en] [--threads 8]` | faster-whisper, numpy, ffmpeg |
 | transcript_diff.py | `python scripts/transcript_diff.py ENGINE_A.txt ENGINE_B.json` | stdlib (B accepts whisper JSON / segments list / plain text) |
 | clip_retranscribe.py | `python scripts/clip_retranscribe.py INPUT.mp4 OFFSET DUR "context prompt" [--model small]` | faster-whisper, numpy, ffmpeg |
-| grab_frames.py | `python scripts/grab_frames.py SRC 18:55 1135 [--context 5]` | ffmpeg (accepts transcript MM:SS or plain seconds) |
+| grab_frames.py | `python scripts/grab_frames.py SRC 18:55 1135.3 [--context 5]` | ffmpeg (MM:SS / H:MM:SS / decimal seconds; bare integers rejected) |
 | make_spec.py | `python scripts/make_spec.py notes.md spec.json` | stdlib |
 | build_pdf_local.py | `python scripts/build_pdf_local.py spec.json notes.pdf` | reportlab |
 | md2html.py | `python scripts/md2html.py notes.md notes.html` | stdlib |
