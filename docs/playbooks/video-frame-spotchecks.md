@@ -8,6 +8,9 @@
 > `SKILL.md` step 5 and the living `frame-analysis` spec. Details marked
 > *observed in source* reflect the originating setup — verify them against
 > your own recording; a rule never inherits force from this document alone.
+> **Scope:** applies only when the recording has a video track; audio-only
+> sources skip the frame channel entirely and state their analysis mode in
+> the notes (SKILL.md step 5, audio-only clause).
 
 ---
 
