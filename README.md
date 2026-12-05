@@ -68,7 +68,7 @@ The first transcription downloads a Whisper model (~500 MB for `small`); with `H
 
 ### 3. Install the skill — three states
 1. **Home install** — copy `music-lesson-notes-skill/` into your agent's home skills directory,
-   `~/.<harness-home>/skills/` (Hermes: `~/.hermes/skills/`, profile:
+   `~/.<harness-home>/skills/` (e.g. Hermes: `~/.hermes/skills/`, profile:
    `$HERMES_HOME/profiles/<profile>/skills/`). Available everywhere; your agent should ask before
    doing this.
 2. **Project install** — copy the folder into the project's own `.<agent>/skills/` directory.
