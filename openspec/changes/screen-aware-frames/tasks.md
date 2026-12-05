@@ -5,21 +5,22 @@
   delta spec `specs/frame-analysis/spec.md`
 
 ## 2. Apply (separate PR per repo convention)
-- [ ] `scripts/grab_frames.py`: SRC + numeric-second timestamps (+ context
+- [x] `scripts/grab_frames.py`: SRC + numeric-second timestamps (+ context
   seconds flag) -> ~960 px JPEGs named `f<sec>.jpg` + manifest in
-  `gen/<lesson-id>/`; fail fast on `MM:SS` args with conversion hint
-- [ ] SKILL.md: insert frame tie-breaker step AFTER clip re-transcription;
+  `gen/<lesson-id>/`; accepts transcript forms (MM:SS/HH:MM:SS) verbatim,
+  converts internally; fails fast on malformed tokens
+- [x] SKILL.md: insert frame tie-breaker step AFTER clip re-transcription;
   triggers (attribution / object-action / implausible agreement / deictic
   homework) and anti-triggers (wording, negations, numbers, proper nouns);
   prompt discipline (layout anchor, observable-only, "inconclusive"
   allowed, serial calls); prohibitions incl. D4 UI-state carve-out wording
-- [ ] SKILL.md: "keep the source video" note in the intake step
-- [ ] Adjudication trail format guidance (frames line + per-item effect
+- [x] SKILL.md: "keep the source video" note in the intake step
+- [x] Adjudication trail format guidance (frames line + per-item effect
   rows; preserve-the-flag pattern)
-- [ ] Doc-contract tests for the new spec scenarios (@spec_case, keyed to
+- [x] Doc-contract tests for the new spec scenarios (@spec_case, keyed to
   `screen-aware-frames`)
-- [ ] Unit-test grab_frames against a synthetic clip (ffmpeg-generated):
-  naming, count, MM:SS rejection
+- [x] Unit-test grab_frames against a synthetic clip (ffmpeg-generated):
+  naming, count; transcript-form conversion; malformed rejection
 
 ## 3. Archive (separate PR per repo convention)
 - [ ] Merge delta into living `specs/frame-analysis/spec.md`; remove change

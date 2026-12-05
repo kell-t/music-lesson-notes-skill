@@ -114,7 +114,7 @@ HF_HOME="$PWD/.cache" FERMION_CACHE_DIR="$PWD/.cache/fermion" \
   Model sizes: Whisper ~500 MB for `small`; Phonon ~158 MB; both stay in the skill folder,
   never in the user's home caches. Prefix only: no exports, no shell state that outlives a
   command (see the pinning note above).
-The visual QA step wants a vision-capable tool (Hermes: `vision_analyze`). Without one, fall
+The visual QA step wants a vision-capable tool (e.g. Hermes: `vision_analyze`). Without one, fall
 back to the programmatic text-layer check from `scripts/qa_render.py` and tell the user visual QA
 is degraded.
 - **Smoke test (optional, cheap):** rebuild the example end-to-end without any ASR —

@@ -11,15 +11,25 @@ negation, number and proper-noun questions SHALL stay in the audio
 channels.
 
 #### Scenario: Targeted pull on a video source
-- **WHEN** `scripts/grab_frames.py` is run with numeric-second timestamps
-  on the retained source video
+- **WHEN** `scripts/grab_frames.py` is run with timestamps on the retained
+  source video
 - **THEN** ~960 px JPEGs named by timestamp plus a manifest are written to
   the lesson's gen folder
 
-#### Scenario: MM:SS timestamps rejected
-- **WHEN** a timestamp is given as an `MM:SS` string
-- **THEN** extraction fails fast with guidance to convert to numeric
-  seconds
+#### Scenario: Transcript timestamps accepted verbatim
+- **WHEN** timestamps are pasted straight from upstream formats —
+  `MM:SS`/`HH:MM:SS` (transcript trail) or decimal seconds (engine B's
+  JSON `start` values)
+- **THEN** extraction proceeds identically (the script performs the
+  conversion; the agent never does it by hand) and frames are named by
+  the rounded seconds
+
+#### Scenario: Malformed timestamps rejected
+- **WHEN** a timestamp is malformed (`1:75`, `abc`) or a bare integer
+  (`1135` — indistinguishable from a colon-dropped `11:35`, so the
+  ambiguity is refused rather than guessed)
+- **THEN** extraction fails fast with a message naming the accepted
+  forms, before any ffmpeg invocation
 
 #### Scenario: Audio-only source skips the step
 - **WHEN** the lesson source contains no video track
@@ -29,15 +39,23 @@ channels.
 ### Requirement: Frames are analysed by the agent's vision tool, serially, with observable-only prompts
 Frame interpretation SHALL be performed with the host agent harness's own
 vision tool, one frame per call, serially; scripts SHALL NOT call vision
-models directly. Prompts SHALL anchor the video-call layout, ask only
-machine-checkable observable questions, accept "inconclusive", and forbid
-interpreting lesson content.
+models directly. Prompts SHALL describe the source's actual video layout as
+observed from the recording itself (layout is never assumed — tile counts,
+sizes and role mapping differ between sources), ask only machine-checkable
+observable questions, accept "inconclusive", and forbid interpreting
+lesson content.
 
 #### Scenario: Harness inspection
 - **WHEN** extracted frames are ready
 - **THEN** SKILL.md directs the agent to inspect them one at a time with
-  its vision tool (Hermes: `vision_analyze`) rather than any script-side
+  its vision tool (e.g. Hermes: `vision_analyze`) rather than any script-side
   API client
+
+#### Scenario: Layout derived, not assumed
+- **WHEN** the agent prepares frame-inspection prompts for a source
+- **THEN** the layout description (participants, tiles, roles) is taken
+  from what the frames show, and a source without a recognisable
+  call layout is handled without one
 
 ### Requirement: Frame evidence modulates confidence and never creates content
 Frame-derived claims SHALL be limited to observable behaviour and posture
@@ -47,10 +65,10 @@ grounded in the audio, and reading score content, piece names, note names,
 measure numbers or fingerings from frames SHALL be prohibited outright.
 
 #### Scenario: Attribution corroborated
-- **WHEN** a frame at a quoted passage shows the student's mouth closed
-  while playing and the teacher's tile gesturing
-- **THEN** the teacher-attribution reading is corroborated in the audit
-  log with that frame timestamp
+- **WHEN** a frame at a quoted passage shows one participant's mouth closed
+  or hands occupied (e.g. mid-play) while another appears to be speaking
+- **THEN** the attribution reading favouring the speaking participant is
+  corroborated in the audit log with that frame timestamp
 
 #### Scenario: Score reading refused
 - **WHEN** settling an item would require reading notation, piece names,

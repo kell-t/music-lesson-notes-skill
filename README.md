@@ -29,6 +29,8 @@ music-lesson-notes-skill/
 │   ├── build_pdf_local.py        # spec .json -> PDF (keep-with-next headings, optional colors)
 │   ├── md2html.py                # notes .md -> single-file phone HTML
 │   └── qa_render.py              # PDF pages -> PNGs + text-layer check for visual QA
+├── docs/playbooks/               # situational procedures (not contracts)
+│   └── video-frame-spotchecks.md # full frame tie-breaker playbook
 ├── docs/research/
 │   ├── dual-engine-fusion.md     # why the fusion gate is essential; adjudication rules
 │   └── model-selection.md        # benchmark methodology + dated model matrices
@@ -62,11 +64,11 @@ export HF_HOME="$PWD/.cache"   # model caches stay in the skill folder
 export FERMION_CACHE_DIR="$PWD/.cache/fermion"   # Phonon ignores HF_HOME
 ```
 
-The first transcription downloads a Whisper model (~500 MB for `small`); with `HF_HOME` set it is cached inside the skill folder. The QA step wants a vision-capable tool (Hermes: `vision_analyze`); without one, run the programmatic text check from `qa_render.py` output manually (search extracted text for stray `*` markup).
+The first transcription downloads a Whisper model (~500 MB for `small`); with `HF_HOME` set it is cached inside the skill folder. The QA step wants a vision-capable tool (e.g. Hermes: `vision_analyze`); without one, run the programmatic text check from `qa_render.py` output manually (search extracted text for stray `*` markup).
 
 ### 3. Install the skill — three states
 1. **Home install** — copy `music-lesson-notes-skill/` into your agent's home skills directory,
-   `~/.<harness-home>/skills/` (Hermes: `~/.hermes/skills/`, profile:
+   `~/.<harness-home>/skills/` (e.g. Hermes: `~/.hermes/skills/`, profile:
    `$HERMES_HOME/profiles/<profile>/skills/`). Available everywhere; your agent should ask before
    doing this.
 2. **Project install** — copy the folder into the project's own `.<agent>/skills/` directory.
@@ -92,6 +94,7 @@ The agent will transcribe, draft the notes, build the PDF, QA every page visuall
 | transcribe.py | `python scripts/transcribe.py INPUT.mp4 OUT.txt [--model small] [--lang en] [--threads 8]` | faster-whisper, numpy, ffmpeg |
 | transcript_diff.py | `python scripts/transcript_diff.py ENGINE_A.txt ENGINE_B.json` | stdlib (B accepts whisper JSON / segments list / plain text) |
 | clip_retranscribe.py | `python scripts/clip_retranscribe.py INPUT.mp4 OFFSET DUR "context prompt" [--model small]` | faster-whisper, numpy, ffmpeg |
+| grab_frames.py | `python scripts/grab_frames.py SRC 18:55 1135.3 [--context 5]` | ffmpeg (MM:SS / H:MM:SS / decimal seconds; bare integers rejected) |
 | make_spec.py | `python scripts/make_spec.py notes.md spec.json` | stdlib |
 | build_pdf_local.py | `python scripts/build_pdf_local.py spec.json notes.pdf` | reportlab |
 | md2html.py | `python scripts/md2html.py notes.md notes.html` | stdlib |
