@@ -64,7 +64,7 @@ export HF_HOME="$PWD/.cache"   # model caches stay in the skill folder
 export FERMION_CACHE_DIR="$PWD/.cache/fermion"   # Phonon ignores HF_HOME
 ```
 
-The first transcription downloads a Whisper model (~500 MB for `small`); with `HF_HOME` set it is cached inside the skill folder. The QA step wants a vision-capable tool (Hermes: `vision_analyze`); without one, run the programmatic text check from `qa_render.py` output manually (search extracted text for stray `*` markup).
+The first transcription downloads a Whisper model (~500 MB for `small`); with `HF_HOME` set it is cached inside the skill folder. The QA step wants a vision-capable tool (e.g. Hermes: `vision_analyze`); without one, run the programmatic text check from `qa_render.py` output manually (search extracted text for stray `*` markup).
 
 ### 3. Install the skill — three states
 1. **Home install** — copy `music-lesson-notes-skill/` into your agent's home skills directory,

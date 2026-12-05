@@ -48,7 +48,7 @@ lesson content.
 #### Scenario: Harness inspection
 - **WHEN** extracted frames are ready
 - **THEN** SKILL.md directs the agent to inspect them one at a time with
-  its vision tool (Hermes: `vision_analyze`) rather than any script-side
+  its vision tool (e.g. Hermes: `vision_analyze`) rather than any script-side
   API client
 
 #### Scenario: Layout derived, not assumed
