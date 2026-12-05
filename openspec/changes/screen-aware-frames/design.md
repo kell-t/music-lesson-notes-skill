@@ -57,6 +57,9 @@ audio answers (clip re-transcription channel).
 ### D3 — Extraction mechanics (brief §3 traps)
 
 - `-ss` takes **numeric seconds only** (`18:55` → `1135`); `MM:SS` strings
+  (apply-PR amendment: `grab_frames.py` accepts transcript forms verbatim
+  and converts internally — deterministic arithmetic belongs in tested
+  code, not in the agent's head, and transcripts quote `MM:SS` natively)
   fail with `Invalid duration for option ss`.
 - Scale ~960 px wide JPEG: enough for pose/mouth/gesture reading, small
   enough for fast vision calls (measured 26–30 KB/frame).
@@ -115,6 +118,37 @@ When the source has no video track, the step skips and notes state the
 analysis mode positively ("audio-only analysis") as a documented mode
 rather than an apology line.
 
+### D8 — Timestamp input grammar: decide acceptance from the text, never from the converted value
+
+Input forms follow upstream: the transcript trail renders `MM:SS` with
+unbounded zero-padded minutes (engine A: `122:05` for 2h), machine-side
+engine B reports float seconds (`1135.3`). Both are accepted verbatim —
+deterministic arithmetic belongs in tested code, and base-60 math in an
+agent's head is an error surface. **Bare integers are refused**: an agent
+that drops a colon turns `11:35` into `1135`, a valid bare-seconds input
+that silently grabs a frame 7 minutes away; the accepted grammar is kept
+disjoint from its own degraded forms so the collapse fails loudly,
+before any ffmpeg invocation, with the accepted forms named.
+
+REJECTED VARIANT (probed, kept for pattern recognition): validating by
+`float(token)` first, then type-checking the result —
+
+```
+try: value = float(token)      # 1. gate
+except ValueError: -> colon path
+if isinstance(value, float):   # 2. always True: float() returns float
+    return round(value)
+```
+
+Probe results: `float("1135")` → `1135` (**the colon-drop trap stays
+open**); `isinstance` after `float()` is inert — the int/float
+distinction is a property of the input TEXT (the dot), and conversion
+discards it one-way; `float()` also accepts `"1e3"`→1000, `"inf"`
+(OverflowError crash), `"nan"`, `"1_000.5"`, whitespace, `+`-signs.
+Acceptance must be decided from the raw string (here: a digits-dot-digits
+regex) **before** conversion, because conversion is lossy in exactly the
+dimension the safety rule lives in.
+
 ## Rejected alternatives
 
 - **Intake-time sweep (this change's first draft)** — superseded by D2:
@@ -127,6 +161,8 @@ rather than an apology line.
   mostly static.
 - **Frames as score OCR / inaudible-word recovery** — violates research
   rule #6 and brief §4; confabulation risk confirmed as the reason.
+- **`float()`-first input validation** — conversion discards the very
+  property (the dot) the safety rule needs; probed, see D8.
 
 ## Appendix — source brief
 

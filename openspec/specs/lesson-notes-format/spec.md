@@ -2,7 +2,7 @@
 
 ## Purpose
 The notes document the pipeline delivers has a fixed, student-facing
-structure (SKILL.md step 5), rendered through `make_spec.py` +
+structure (SKILL.md step 6), rendered through `make_spec.py` +
 `build_pdf_local.py` into PDF and `md2html.py` into HTML. The bundled
 `examples/example-lesson-notes.md` is the normative example (synthetic
 violin content).
