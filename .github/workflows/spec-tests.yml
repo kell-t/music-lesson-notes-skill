@@ -4,6 +4,9 @@ name: spec-tests
 # land commits on the stable branches (main, staging) and on manual dispatch.
 # Branch model: PRs land on staging; main is fast-forwarded from staging only
 # when no non-archived openspec changes remain.
+# Release gate: pushes landing on main assert zero non-archived openspec
+# changes outside openspec/release-gate-allowlist.txt (staging reports the
+# count as promotion info, never fails there).
 # Pinned validator; standard runners (public repo = free).
 
 on:
@@ -72,3 +75,27 @@ jobs:
       - name: full tier (stable-branch push or dispatch)
         if: ${{ inputs.full_tier || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')) }}
         run: .venv/bin/pytest tests
+
+  release-gate:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging') }}
+    steps:
+      - name: clone (raw git - actions/checkout cannot fetch sha256-object-format repos)
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GITH...RY}"          git -c protocol.version=2 fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+      - name: stable-line open-changes gate
+        run: |
+          ALLOW=openspec/release-gate-allowlist.txt
+          opens=()
+          while IFS= read -r d; do
+            id=$(basename "$d"); skip=0
+            while IFS= read -r a; do [ "$id" = "$a" ] && skip=1; done               < <(grep -v '^#' "$ALLOW" 2>/dev/null | grep -v '^[[:space:]]*$' || true)
+            [ "$skip" -eq 0 ] && opens+=("$id")
+          done < <(find openspec/changes -mindepth 1 -maxdepth 1 -type d ! -name archive | sort)
+          echo "Non-archived openspec changes: ${opens[*]:-none}" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$GITHUB_REF" = "refs/heads/main" ] && [ ${#opens[@]} -gt 0 ]; then
+            echo "::error::main carries non-archived openspec changes: ${opens[*]} (allowlist: $ALLOW)"
+            exit 1
+          fi
