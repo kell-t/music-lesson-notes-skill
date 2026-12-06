@@ -1,0 +1,5 @@
+# Exemptions from the main-line "zero open changes" release gate.
+# An entry needs a reason: evergreen changes whose archive trigger is
+# real-world usage (not repo state) legitimately ride along in main.
+# Evergreen process change; archives after one real reintegration cycle.
+mod-log-and-spec-role
