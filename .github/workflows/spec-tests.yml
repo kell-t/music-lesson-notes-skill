@@ -21,6 +21,10 @@ on:
         description: run @network model tests too
         type: boolean
         default: false
+      run_gate:
+        description: dry-run the release gate on this ref (report-only)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -78,7 +82,7 @@ jobs:
 
   release-gate:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging') }}
+    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')) || (github.event_name == 'workflow_dispatch' && inputs.run_gate) }}
     steps:
       - name: clone (raw git - actions/checkout cannot fetch sha256-object-format repos)
         run: |
