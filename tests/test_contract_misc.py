@@ -59,13 +59,12 @@ def test_cache_pinning_and_prefetch_documented():
     assert "WhisperModel(" in install            # engine A prefetch
 
 
-# Delta scenarios from openspec/changes/cache-pin-scoping/ — source key is the
-# change id; rekey to SPEC_INSTALL when the change is archived into the
-# living spec (archive flips these keys, per the traceability lifecycle).
-CHANGE = "cache-pin-scoping"
+# Scenarios archived from changes/cache-pin-scoping (2026-12-06) into the
+# living self-contained-install spec; keys flipped from change id to
+# SPEC_INSTALL per the traceability lifecycle at archive time.
 
 
-@spec_case(CHANGE, "Model caches pinned in-folder before first use",
+@spec_case(SPEC_INSTALL, "Model caches pinned in-folder before first use",
            "Pinning never leaks into the user's global environment")
 def test_pinning_is_prefix_only():
     install = (KIT / "INSTALL.md").read_text()
@@ -78,7 +77,7 @@ def test_pinning_is_prefix_only():
         assert leak not in install, f"{leak!r} reappeared in INSTALL.md"
 
 
-@spec_case(CHANGE, "Model caches pinned in-folder before first use",
+@spec_case(SPEC_INSTALL, "Model caches pinned in-folder before first use",
            "Host cache configuration has no effect on the skill")
 def test_skill_idempotent_from_host_env():
     flat = " ".join((KIT / "INSTALL.md").read_text().split())
