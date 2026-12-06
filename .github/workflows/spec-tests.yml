@@ -1,14 +1,17 @@
 name: spec-tests
 # Regression gate: OpenSpec structural validation + spec-mapped contract tests.
-# Offline tier gates every PR; full tier (real ASR passes) on dispatch.
+# Offline tier gates every PR; full tier (real ASR passes) runs on pushes that
+# land commits on the stable branches (main, staging) and on manual dispatch.
+# Branch model: PRs land on staging; main is fast-forwarded from staging only
+# when no non-archived openspec changes remain.
 # Pinned validator; standard runners (public repo = free).
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, staging]
     types: [opened, synchronize, reopened]
   push:
-    branches: [main]
+    branches: [main, staging]
   workflow_dispatch:
     inputs:
       full_tier:
@@ -64,8 +67,8 @@ jobs:
       - name: ffmpeg (required by media fixtures; not preinstalled on the runner)
         run: sudo apt-get update -qq && sudo apt-get -y install -qq ffmpeg
       - name: offline tier (PR gate)
-        if: ${{ !inputs.full_tier }}
+        if: ${{ !inputs.full_tier && !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')) }}
         run: .venv/bin/pytest tests -m "not network" -rs
-      - name: full tier (dispatch only)
-        if: ${{ inputs.full_tier }}
+      - name: full tier (stable-branch push or dispatch)
+        if: ${{ inputs.full_tier || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')) }}
         run: .venv/bin/pytest tests
