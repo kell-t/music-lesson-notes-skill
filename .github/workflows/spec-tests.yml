@@ -83,7 +83,8 @@ jobs:
       - name: clone (raw git - actions/checkout cannot fetch sha256-object-format repos)
         run: |
           git init -q --object-format=sha256 .
-          git remote add origin "https://x-access-token:${GITH...RY}"          git -c protocol.version=2 fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git -c protocol.version=2 fetch -q --depth=1 origin "${GITHUB_SHA}"
           git checkout -q FETCH_HEAD
       - name: stable-line open-changes gate
         run: |
