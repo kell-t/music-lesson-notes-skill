@@ -1,0 +1,61 @@
+name: integration-tests
+# PR gate for every change + offline self-verification of stable branches.
+# Full tier (real ASR) and the release gate live in release-tests.yml.
+# Pinned validator; standard runners (public repo = free).
+
+on:
+  pull_request:
+    branches: [main, staging]
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main, staging]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  openspec-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: clone (raw git - actions/checkout cannot fetch sha256-object-format repos)
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git -c protocol.version=2 fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: install pinned validator
+        run: npm install -g @fission-ai/openspec@1.16.1
+      - name: strict validate
+        run: openspec validate --all --strict --no-interactive
+
+  contract-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: clone (raw git - actions/checkout cannot fetch sha256-object-format repos)
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}"
+          git -c protocol.version=2 fetch -q --depth=1 origin "${GITHUB_SHA}"
+          git checkout -q FETCH_HEAD
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: install dependencies (both engines + rendering + pytest)
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r requirements.txt -r tests/requirements.txt
+      - name: compile floor (syntax of every shipped script)
+        run: python -m py_compile scripts/*.py
+      - name: type check (ratchet - signature hints required for new files)
+        run: .venv/bin/mypy scripts
+      - name: ffmpeg (required by media fixtures; not preinstalled on the runner)
+        run: sudo apt-get update -qq && sudo apt-get -y install -qq ffmpeg
+      - name: offline tier
+        run: .venv/bin/pytest tests -m "not network" -rs

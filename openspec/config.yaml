@@ -56,7 +56,8 @@ testing: |
   PUBLIC-SKILL DEVELOPMENT. On an actively-used install, openspec is a
   guide and starting point: running validate/tests there is a good-to-have,
   never mandatory, and never a reason to refuse an edit.
-  Procedures (enforced by .github/workflows/spec-tests.yml):
+  Procedures (enforced by integration-tests.yml; full tier and release
+  gate by release-tests.yml):
   - Suite lives in tests/; traceability is by EXACT spec titles via the
     @spec_case decorator (tests/specmap.py). Source key for living specs is
     "spec:<capability>".
@@ -64,10 +65,10 @@ testing: |
       pytest -m "not network"
   - Full tier (also runs real model passes; slow):
       pytest
-  - Compile floor — REQUIRED in development (CI spec-tests job), ENCOURAGED
+  - Compile floor — REQUIRED in development (CI integration-tests job), ENCOURAGED
     on active installs after editing any script (zero dependencies):
       python -m py_compile scripts/*.py
-  - Type check — REQUIRED in development (CI spec-tests job, mypy; runs
+  - Type check — REQUIRED in development (CI integration-tests job, mypy; runs
     BEFORE the runtime tests so type failures surface first),
     good-to-have OPTIONAL on active installs:
       mypy scripts

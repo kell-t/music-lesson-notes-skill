@@ -1,58 +1,35 @@
-name: spec-tests
-# Regression gate: OpenSpec structural validation + spec-mapped contract tests.
-# Offline tier gates every PR; full tier (real ASR passes) runs on pushes that
-# land commits on the stable branches (main, staging) and on manual dispatch.
-# Branch model: PRs land on staging; main is fast-forwarded from staging only
-# when no non-archived openspec changes remain.
-# Release gate: pushes landing on main assert zero non-archived openspec
-# changes outside openspec/release-gate-allowlist.txt (staging reports the
-# count as promotion info, never fails there).
-# Pinned validator; standard runners (public repo = free).
+name: release-tests
+# Release confidence for stable branches: real-ASR full tier + the
+# "no non-archived openspec changes on main" gate (allowlist:
+# openspec/release-gate-allowlist.txt). PRs never trigger this file.
+# Branch model: PRs land on staging; main fast-forwards from staging only
+# when the gate holds.
 
 on:
-  pull_request:
-    branches: [main, staging]
-    types: [opened, synchronize, reopened]
   push:
     branches: [main, staging]
   workflow_dispatch:
     inputs:
       full_tier:
-        description: run @network model tests too
+        description: run @network model tests
         type: boolean
-        default: false
+        default: true
       run_gate:
-        description: dry-run the release gate on this ref (report-only)
+        description: run the release gate (report-only off main)
         type: boolean
-        default: false
+        default: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: spec-tests-${{ github.event.pull_request.number || github.ref }}
+  group: release-tests-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  openspec-validate:
+  contract-full:
     runs-on: ubuntu-latest
-    steps:
-      - name: clone (raw git - actions/checkout cannot fetch sha256-object-format repos)
-        run: |
-          git init -q --object-format=sha256 .
-          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}"
-          git -c protocol.version=2 fetch -q --depth=1 origin "${GITHUB_SHA}"
-          git checkout -q FETCH_HEAD
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-      - name: install pinned validator
-        run: npm install -g @fission-ai/openspec@1.16.1
-      - name: strict validate
-        run: openspec validate --all --strict --no-interactive
-
-  contract-tests:
-    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'push' || inputs.full_tier }}
     steps:
       - name: clone (raw git - actions/checkout cannot fetch sha256-object-format repos)
         run: |
@@ -73,16 +50,11 @@ jobs:
         run: .venv/bin/mypy scripts
       - name: ffmpeg (required by media fixtures; not preinstalled on the runner)
         run: sudo apt-get update -qq && sudo apt-get -y install -qq ffmpeg
-      - name: offline tier (PR gate)
-        if: ${{ !inputs.full_tier && !(github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')) }}
-        run: .venv/bin/pytest tests -m "not network" -rs
-      - name: full tier (stable-branch push or dispatch)
-        if: ${{ inputs.full_tier || (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')) }}
+      - name: full tier (real ASR passes)
         run: .venv/bin/pytest tests
-
   release-gate:
     runs-on: ubuntu-latest
-    if: ${{ (github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging')) || (github.event_name == 'workflow_dispatch' && inputs.run_gate) }}
+    if: ${{ github.event_name == 'push' || inputs.run_gate }}
     steps:
       - name: clone (raw git - actions/checkout cannot fetch sha256-object-format repos)
         run: |
