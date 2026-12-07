@@ -1,9 +1,9 @@
-"""screen-aware-frames — targeted frame tie-breaker tests.
+"""frame-analysis — targeted frame tie-breaker tests.
 
 Executable cases drive scripts/grab_frames.py against the synthetic clip;
-doc-contract cases pin SKILL.md's step 5 wording to the delta scenarios.
-Keys are the open change id; the archive commit rekeys to
-"spec:frame-analysis".
+doc-contract cases pin SKILL.md's step 5 wording to the spec scenarios.
+Keys target the living spec (rekeyed at archive of change
+screen-aware-frames, 2026-12-07).
 """
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from specmap import spec_case
 
-CHANGE = "screen-aware-frames"
+SPEC_FRAMES = "spec:frame-analysis"
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "grab_frames.py"
 SKILL = (ROOT / "SKILL.md").read_text(encoding="utf-8")
@@ -27,7 +27,7 @@ def _skill_step5() -> str:
 
 # ---- executable: extraction script ----------------------------------------
 
-@spec_case(CHANGE, "Frames are pulled for open adjudication questions, not swept",
+@spec_case(SPEC_FRAMES, "Frames are pulled for open adjudication questions, not swept",
            "Targeted pull on a video source")
 def test_targeted_pull_writes_named_frames_and_manifest(small_video, tmp_path):
     out = tmp_path / "frames"
@@ -41,7 +41,7 @@ def test_targeted_pull_writes_named_frames_and_manifest(small_video, tmp_path):
     assert len(lines) == 3  # header + 2 frames
 
 
-@spec_case(CHANGE, "Frames are pulled for open adjudication questions, not swept",
+@spec_case(SPEC_FRAMES, "Frames are pulled for open adjudication questions, not swept",
            "Transcript timestamps accepted verbatim")
 def test_transcript_form_converted_internally():
     sys.path.insert(0, str(SCRIPT.parent))
@@ -60,7 +60,7 @@ def test_transcript_form_converted_internally():
             raise AssertionError(f"{bad!r} must be rejected")
 
 
-@spec_case(CHANGE, "Frames are pulled for open adjudication questions, not swept",
+@spec_case(SPEC_FRAMES, "Frames are pulled for open adjudication questions, not swept",
            "Malformed timestamps rejected")
 def test_malformed_timestamp_fails_before_ffmpeg(tmp_path):
     # rc 2 + clear message even though the source does not exist:
@@ -75,7 +75,7 @@ def test_malformed_timestamp_fails_before_ffmpeg(tmp_path):
 
 # ---- doc-contract: SKILL.md step 5 -----------------------------------------
 
-@spec_case(CHANGE, "Frames are pulled for open adjudication questions, not swept",
+@spec_case(SPEC_FRAMES, "Frames are pulled for open adjudication questions, not swept",
            "Audio-only source skips the step")
 def test_audio_only_mode_documented():
     s5 = _skill_step5()
@@ -83,7 +83,7 @@ def test_audio_only_mode_documented():
     assert "audio-only analysis" in s5
 
 
-@spec_case(CHANGE, "Frames are analysed by the agent's vision tool, serially, with observable-only prompts",
+@spec_case(SPEC_FRAMES, "Frames are analysed by the agent's vision tool, serially, with observable-only prompts",
            "Harness inspection")
 def test_harness_tool_and_serial_rules_documented():
     s5 = _skill_step5()
@@ -91,7 +91,7 @@ def test_harness_tool_and_serial_rules_documented():
     assert "scripts must never call vision models" in s5
 
 
-@spec_case(CHANGE, "Frames are analysed by the agent's vision tool, serially, with observable-only prompts",
+@spec_case(SPEC_FRAMES, "Frames are analysed by the agent's vision tool, serially, with observable-only prompts",
            "Layout derived, not assumed")
 def test_layout_derived_not_assumed():
     s5 = _skill_step5()
@@ -99,7 +99,7 @@ def test_layout_derived_not_assumed():
     assert "never assume one" in s5
 
 
-@spec_case(CHANGE, "Frame evidence modulates confidence and never creates content",
+@spec_case(SPEC_FRAMES, "Frame evidence modulates confidence and never creates content",
            "Attribution corroborated")
 def test_observable_attribution_questions_documented():
     s5 = _skill_step5()
@@ -107,7 +107,7 @@ def test_observable_attribution_questions_documented():
     assert "corroborates" in s5
 
 
-@spec_case(CHANGE, "Frame evidence modulates confidence and never creates content",
+@spec_case(SPEC_FRAMES, "Frame evidence modulates confidence and never creates content",
            "Score reading refused")
 def test_score_reading_prohibition():
     s5 = _skill_step5()
@@ -115,7 +115,7 @@ def test_score_reading_prohibition():
     assert "never create content" in s5
 
 
-@spec_case(CHANGE, "Frame evidence modulates confidence and never creates content",
+@spec_case(SPEC_FRAMES, "Frame evidence modulates confidence and never creates content",
            "Inconclusive keeps the flag")
 def test_inconclusive_outcome_keeps_flag():
     s5 = _skill_step5()
@@ -123,7 +123,7 @@ def test_inconclusive_outcome_keeps_flag():
     assert "keeps the item flagged" in s5
 
 
-@spec_case(CHANGE, "Legible lesson-software UI state is admissible as quoted observation",
+@spec_case(SPEC_FRAMES, "Legible lesson-software UI state is admissible as quoted observation",
            "UI state quoted")
 def test_ui_state_carve_out_wording():
     s5 = _skill_step5()
@@ -131,7 +131,7 @@ def test_ui_state_carve_out_wording():
     assert "quoted verbatim" in s5 and "reduced confidence" in s5
 
 
-@spec_case(CHANGE, "Every frame consulted is logged in the adjudication trail",
+@spec_case(SPEC_FRAMES, "Every frame consulted is logged in the adjudication trail",
            "Trail completeness")
 def test_adjudication_trail_requirements_documented():
     s5 = _skill_step5()
@@ -140,7 +140,7 @@ def test_adjudication_trail_requirements_documented():
     assert "cannot be recovered from frames" in s5
 
 
-@spec_case(CHANGE, "Every frame consulted is logged in the adjudication trail",
+@spec_case(SPEC_FRAMES, "Every frame consulted is logged in the adjudication trail",
            "Trail completeness")
 def test_manifest_accumulates_across_invocations(small_video, tmp_path):
     # Re-picks and multi-batch audits reuse a frames dir; a later call
