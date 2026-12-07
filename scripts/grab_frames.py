@@ -83,6 +83,27 @@ def plan_seconds(timestamps: list[str], context: int) -> list[int]:
     return sorted({s + d for s in secs for d in (-context, 0, context) if s + d >= 0})
 
 
+def merge_manifest(manifest: Path, rows: list[str]) -> list[str]:
+    """Merge new rows into an existing manifest, keyed by seconds.
+
+    Re-picks are part of the procedure (a probe may be retried a few
+    seconds later, and multi-batch audits reuse a frames dir), so the
+    manifest MUST accumulate: clobbering it would erase the audit trail
+    that the whole frame channel exists to leave behind. A re-extract at
+    the same seconds replaces that row (it is the same frame), never the
+    others.
+    """
+    by_sec: dict[int, str] = {}
+    if manifest.exists():
+        for line in manifest.read_text(encoding="utf-8").splitlines()[1:]:
+            parts = line.split("\t")
+            if len(parts) >= 2 and parts[1].isdigit():
+                by_sec[int(parts[1])] = line
+    for row in rows:
+        by_sec[int(row.split("\t")[1])] = row
+    return [by_sec[k] for k in sorted(by_sec)]
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description="Extract timestamped frames for frame tie-breaker checks "
@@ -118,8 +139,10 @@ def main(argv: list[str] | None = None) -> int:
         rows.append(f"{frame.name}\t{sec}\t{sec // 60:02d}:{sec % 60:02d}")
 
     manifest = out_dir / "frames.tsv"
-    manifest.write_text("frame\tseconds\tmmss\n" + "\n".join(rows) + "\n", encoding="utf-8")
-    print(f"{len(rows)} frame(s) -> {out_dir} (manifest: {manifest.name})")
+    merged = merge_manifest(manifest, rows)
+    manifest.write_text("frame\tseconds\tmmss\n" + "\n".join(merged) + "\n", encoding="utf-8")
+    print(f"{len(rows)} frame(s) -> {out_dir} "
+          f"(manifest: {manifest.name}, {len(merged)} row(s) total)")
     return 0
 
 
