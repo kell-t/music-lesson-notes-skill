@@ -138,3 +138,30 @@ def test_adjudication_trail_requirements_documented():
     assert "adjudication file" in s5
     assert "video-corroborated" in s5
     assert "cannot be recovered from frames" in s5
+
+
+@spec_case(CHANGE, "Every frame consulted is logged in the adjudication trail",
+           "Trail completeness")
+def test_manifest_accumulates_across_invocations(small_video, tmp_path):
+    # Re-picks and multi-batch audits reuse a frames dir; a later call
+    # must never clobber the rows an earlier call left behind (production
+    # audit found 8 frames / 2-row manifests from write-once behavior).
+    out = tmp_path / "frames"
+    for stamps in (["0.4"], ["0:01"]):
+        r = subprocess.run(
+            [sys.executable, str(SCRIPT), str(small_video), *stamps,
+             "--outdir", str(out)],
+            capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+    secs = [int(l.split("\t")[1]) for l in
+            (out / "frames.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+    assert secs == [0, 1]
+    # re-extracting a timestamp replaces its row, never duplicates it
+    r = subprocess.run(
+        [sys.executable, str(SCRIPT), str(small_video), "0.4",
+         "--outdir", str(out)],
+        capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    secs = [int(l.split("\t")[1]) for l in
+            (out / "frames.tsv").read_text(encoding="utf-8").splitlines()[1:]]
+    assert secs == [0, 1]
